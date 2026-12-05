@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getRecentProjects } from "@/lib/data";
 import { ArrowUpRight } from "lucide-react";
 
@@ -25,9 +26,12 @@ export default async function RecentProjects() {
           <div key={project.id}>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-slate-800">
+                <Link
+                    href={`/projects/${project.id}`}
+                    className="text-sm font-semibold text-slate-800 hover:text-indigo-600"
+                >
                   {project.name}
-                </h3>
+                </Link>
 
                 <p className="mt-1 text-xs text-slate-500">
                   {project.description}

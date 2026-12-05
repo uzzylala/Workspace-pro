@@ -42,7 +42,6 @@ const statistics = [
 ];
 
 export default function DashboardPage() {
-  console.log("dashboard loaded")
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       {/* Page heading */}

@@ -1,5 +1,4 @@
 export default function Loading() {
-    console.log("Loading dashboard loaded")
   return (
     <div className="mx-auto max-w-7xl animate-pulse space-y-8">
       <div>
