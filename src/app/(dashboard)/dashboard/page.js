@@ -6,6 +6,10 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import { Suspense } from "react";
+import RecentProjects from "@/components/dashboard/recent-projects";
+import RecentProjectsSkeleton from "@/components/dashboard/recent-projects-skeleton";
+
 const statistics = [
   {
     title: "Total Projects",
@@ -38,6 +42,7 @@ const statistics = [
 ];
 
 export default function DashboardPage() {
+  console.log("dashboard loaded")
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       {/* Page heading */}
@@ -87,8 +92,11 @@ export default function DashboardPage() {
         })}
       </section>
 
-      {/* Main dashboard content */}
+      {/* Main dashboard content/Recent Projects */}
       <section className="grid gap-6 lg:grid-cols-3">
+        <Suspense fallback={<RecentProjectsSkeleton />}>
+          <RecentProjects />
+        </Suspense>
         <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2">
           <div className="flex items-center justify-between">
             <div>

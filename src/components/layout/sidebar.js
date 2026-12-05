@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -11,28 +10,8 @@ import {
   Layers,
 } from "lucide-react";
 
-const navigation = [
-  {
-    label: "Overview",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Projects",
-    href: "/projects",
-    icon: FolderKanban,
-  },
-  {
-    label: "Team",
-    href: "/team",
-    icon: Users,
-  },
-  {
-    label: "Analytics",
-    href: "/analytics",
-    icon: ChartNoAxesCombined,
-  },
-];
+import NavLinks from "./nav-links";
+
 
 export default function Sidebar() {
   return (
@@ -71,37 +50,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 px-3 py-5">
-        <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Workspace
-        </p>
-
-        {navigation.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            >
-              <Icon size={19} strokeWidth={1.8} />
-              {item.label}
-            </Link>
-          );
-        })}
-
-        <div className="pt-8">
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Workspace tools
-          </p>
-
-          <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-500">
-            <Settings size={19} strokeWidth={1.8} />
-            Settings
-          </div>
-        </div>
-      </nav>
+      <NavLinks/>
 
       {/* Bottom section */}
       <div className="border-t border-slate-200 p-4">

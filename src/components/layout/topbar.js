@@ -1,4 +1,3 @@
-
 import { Bell, Search, HelpCircle } from "lucide-react";
 
 export default function Topbar() {
