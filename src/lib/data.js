@@ -65,3 +65,33 @@ export async function getProjectById(projectId) {
 
   return projects.find((project) => project.id === projectId);
 }
+
+export async function getTaskById(taskId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag("tasks", `task-${taskId}`);
+
+  const tasks = [
+    {
+      id: "task-1",
+      title: "Create homepage design",
+      description:
+        "Design the new homepage layout, including navigation, hero section, and footer.",
+      status: "In Progress",
+      priority: "High",
+      projectId: "1",
+    },
+    {
+      id: "task-2",
+      title: "Implement responsive navigation",
+      description:
+        "Build responsive navigation for desktop, tablet, and mobile screens.",
+      status: "Pending",
+      priority: "Medium",
+      projectId: "1",
+    },
+  ];
+
+  return tasks.find((task) => task.id === taskId);
+}

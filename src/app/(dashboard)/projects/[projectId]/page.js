@@ -136,6 +136,25 @@ async function ProjectContent({ params }) {
           />
         </div>
 
+        <div className="mt-8 border-t border-slate-100 pt-6">
+            <h2 className="font-semibold text-slate-900">
+                Project Tasks
+            </h2>
+
+            <Link
+                href={`/projects/${projectId}/tasks/task-1`}
+                className="mt-4 block rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50"
+            >
+                <p className="text-sm font-semibold text-slate-800">
+                    Create homepage design
+                </p>
+
+                <p className="mt-1 text-xs text-slate-500">
+                    High priority · In Progress
+                </p>
+            </Link>
+        </div>
+
         <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
           <CalendarDays size={17} />
           Project ID: {project.id}
@@ -143,6 +162,24 @@ async function ProjectContent({ params }) {
       </section>
     </div>
   );
+}
+
+
+export async function generateMetadata({ params }) {
+  const { projectId } = await params;
+
+  const project = await getProjectById(projectId);
+
+  if (!project) {
+    return {
+      title: "Project Not Found",
+    };
+  }
+
+  return {
+    title: project.name,
+    description: project.description,
+  };
 }
 
 export default function ProjectDetailsPage({ params }) {

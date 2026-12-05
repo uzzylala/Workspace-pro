@@ -1,5 +1,10 @@
 import DashboardShell from "@/components/layout/dashboard-shell";
 
-export default function DashboardLayout({ children }) {
-  return <DashboardShell>{children}</DashboardShell>;
+export default function DashboardLayout({ children, modal }) {
+  return (
+    <>
+      <DashboardShell>{children}</DashboardShell>
+      {modal}
+    </>
+  );
 }
