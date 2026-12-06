@@ -9,6 +9,7 @@ import {
   FolderKanban,
 } from "lucide-react";
 
+import CreateTaskForm from "@/components/projects/create-task-form";
 import { getProjectById } from "@/lib/data";
 
 function ProjectLoading() {
@@ -154,12 +155,28 @@ async function ProjectContent({ params }) {
                 </p>
             </Link>
         </div>
+       
 
         <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
           <CalendarDays size={17} />
           Project ID: {project.id}
         </div>
       </section>
+
+       {/* create new task */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6">
+            <h2 className="font-semibold text-slate-900">
+                Create a new task
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+                Add a task to this project.
+            </p>
+
+            <div className="mt-6">
+            <CreateTaskForm projectId={projectId} />
+            </div>
+        </section>
     </div>
   );
 }
