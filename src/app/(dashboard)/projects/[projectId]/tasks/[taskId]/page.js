@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTaskById } from "@/lib/data";
+import TaskStatusForm from "@/components/projects/task-status-form";
 
 export default async function TaskDetailsPage({ params }) {
   const { taskId, projectId } = await params;
@@ -38,6 +39,12 @@ export default async function TaskDetailsPage({ params }) {
             {task.priority} Priority
           </span>
         </div>
+
+        <TaskStatusForm
+          taskId={String(task.id)}
+          projectId={projectId}
+          currentStatus={task.status}
+        />
       </div>
     </div>
   );

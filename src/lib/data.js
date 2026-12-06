@@ -245,3 +245,27 @@ export async function getTaskById(taskId) {
 }
 
 
+export async function getDashboardStats() {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag("dashboard-stats", "tasks", "projects");
+
+  const result = await query(`
+    SELECT
+      (SELECT COUNT(*) FROM projects)::INTEGER AS total_projects,
+
+      (SELECT COUNT(*)
+       FROM tasks
+       WHERE status = 'Completed'
+      )::INTEGER AS completed_tasks,
+
+      (SELECT COUNT(*)
+       FROM tasks
+       WHERE status = 'Pending'
+      )::INTEGER AS pending_tasks
+  `);
+
+  return result.rows[0];
+}
+

@@ -3,7 +3,7 @@ import { getTaskById } from "@/lib/data";
 import { notFound } from "next/navigation";
 
 export default async function InterceptedTaskPage({ params }) {
-  const { taskId } = await params;
+   const { projectId, taskId } = await params;
 
   const task = await getTaskById(taskId);
 
@@ -12,7 +12,7 @@ export default async function InterceptedTaskPage({ params }) {
   }
 
   return (
-    <TaskModal>
+    <TaskModal projectId={projectId} taskId={taskId}>
       <div>
         <h3 className="text-xl font-bold text-slate-900">
           {task.title}

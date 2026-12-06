@@ -1,58 +1,5 @@
 "use server";
 
-// export async function createTask(previousState, formData) {
-//   const projectId = formData.get("projectId");
-//   const title = formData.get("title");
-//   const description = formData.get("description");
-//   const priority = formData.get("priority");
-
-//   // Server-side validation
-//   if (!title || typeof title !== "string" || !title.trim()) {
-//     return {
-//       success: false,
-//       message: "Task title is required.",
-//     };
-//   }
-
-//   if (!description || typeof description !== "string" || !description.trim()) {
-//     return {
-//       success: false,
-//       message: "Task description is required.",
-//     };
-//   }
-
-//   if (!["Low", "Medium", "High"].includes(priority)) {
-//     return {
-//       success: false,
-//       message: "Please select a valid priority.",
-//     };
-//   }
-
-//   if (typeof projectId !== "string" || !projectId.trim()) {
-//     return {
-//       success: false,
-//       message: "Invalid project.",
-//     };
-//   }
-
-//   // Temporary demonstration: no database write yet.
-//   const newTask = {
-//     id: `task-${Date.now()}`,
-//     title: title.trim(),
-//     description: description.trim(),
-//     priority,
-//     status: "Pending",
-//     projectId,
-//   };
-
-//   console.log("Validated task:", newTask);
-
-//   return {
-//     success: true,
-//     message: "Task details validated successfully!",
-//   };
-// }
-
 import { query } from "@/lib/db";
 import { updateTag } from "next/cache";
 
@@ -144,3 +91,68 @@ export async function createTask(previousState, formData) {
     };
   }
 }
+
+
+
+export async function updateTaskStatus(previousState, formData) {
+  const taskId = formData.get("taskId");
+  const projectId = formData.get("projectId");
+  const status = formData.get("status");
+
+  const validStatuses = ["Pending", "In Progress", "Completed"];
+
+  if (!validStatuses.includes(status)) {
+    return {
+      success: false,
+      message: "Invalid task status.",
+    };
+  }
+
+  if (
+    typeof taskId !== "string" ||
+    !/^[1-9]\d*$/.test(taskId) ||
+    typeof projectId !== "string" ||
+    !/^[1-9]\d*$/.test(projectId)
+  ) {
+    return {
+      success: false,
+      message: "Invalid task or project.",
+    };
+  }
+
+  try {
+    const result = await query(
+      `
+        UPDATE tasks
+        SET status = $1
+        WHERE id = $2 AND project_id = $3
+        RETURNING id
+      `,
+      [status, taskId, projectId]
+    );
+
+    if (result.rows.length === 0) {
+      return {
+        success: false,
+        message: "Task not found.",
+      };
+    }
+
+    updateTag("tasks");
+    updateTag(`task-${taskId}`);
+    updateTag(`project-${projectId}`);
+
+    return {
+      success: true,
+      message: "Task status updated successfully!",
+    };
+  } catch (error) {
+    console.error("Update task status error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while updating the task.",
+    };
+  }
+}
+

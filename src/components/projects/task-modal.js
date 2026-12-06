@@ -1,9 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+// import Link from "next/link";
 import { X } from "lucide-react";
 
-export default function TaskModal({ children }) {
+export default function TaskModal({
+  children,
+  projectId,
+  taskId,
+}) {
   const router = useRouter();
 
   return (
@@ -33,6 +38,15 @@ export default function TaskModal({ children }) {
         </div>
 
         {children}
+
+        <div className="mt-6 border-t border-slate-100 pt-4">
+          <a
+            href={`/projects/${projectId}/tasks/${taskId}`}
+            className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          >
+            Open Task →
+          </a>
+        </div>
       </div>
     </div>
   );
