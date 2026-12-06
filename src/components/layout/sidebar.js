@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+
 import {
   LayoutDashboard,
   FolderKanban,
@@ -50,7 +52,9 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <NavLinks/>
+      <Suspense fallback={<div className="flex-1" />}>
+        <NavLinks />
+      </Suspense>
 
       {/* Bottom section */}
       <div className="border-t border-slate-200 p-4">

@@ -1,16 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { updateTask } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
-export default function EditTaskForm({ task, onCancel }) {
+const initialState = {
+  success: false,
+  message: "",
+};
+
+export default function EditTaskForm({
+  task,
+  projectId,
+  onCancel,
+}) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(
     task.description || ""
   );
   const [priority, setPriority] = useState(task.priority);
 
+  const [state, formAction, isPending] = useActionState(
+    updateTask,
+    initialState
+  );
+
+  useEffect(
+    function () {
+      if (state.success) {
+        onCancel();
+      }
+    },
+    [state.success, onCancel]
+  );
+
   return (
-    <form className="space-y-5">
+    <form action={formAction} className="space-y-5">
+      <input type="hidden" name="taskId" value={String(task.id)} />
+      <input type="hidden" name="projectId" value={projectId} />
+
       <div>
         <label
           htmlFor="title"
@@ -24,8 +51,8 @@ export default function EditTaskForm({ task, onCancel }) {
           name="title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-indigo-500"
-          placeholder="Enter task title"
+          disabled={isPending}
+          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-indigo-500 disabled:opacity-60"
         />
       </div>
 
@@ -42,11 +69,9 @@ export default function EditTaskForm({ task, onCancel }) {
           name="description"
           rows={4}
           value={description}
-          onChange={(event) =>
-            setDescription(event.target.value)
-          }
-          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-indigo-500"
-          placeholder="Describe the task"
+          onChange={(event) => setDescription(event.target.value)}
+          disabled={isPending}
+          className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-indigo-500 disabled:opacity-60"
         />
       </div>
 
@@ -63,7 +88,8 @@ export default function EditTaskForm({ task, onCancel }) {
           name="priority"
           value={priority}
           onChange={(event) => setPriority(event.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-indigo-500"
+          disabled={isPending}
+          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-indigo-500 disabled:opacity-60"
         >
           <option value="Low">Low</option>
           <option value="Medium">Medium</option>
@@ -71,17 +97,29 @@ export default function EditTaskForm({ task, onCancel }) {
         </select>
       </div>
 
+      {state.message && (
+        <p
+          className={`text-sm ${
+            state.success ? "text-emerald-600" : "text-red-600"
+          }`}
+        >
+          {state.message}
+        </p>
+      )}
+
       <div className="flex gap-3">
         <button
           type="submit"
-          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          disabled={isPending}
+          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Save Changes
+          {isPending ? "Saving..." : "Save Changes"}
         </button>
 
         <button
           type="button"
           onClick={onCancel}
+          disabled={isPending}
           className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Cancel
