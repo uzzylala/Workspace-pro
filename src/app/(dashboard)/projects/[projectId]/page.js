@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -12,6 +11,8 @@ import {
 
 import CreateTaskForm from "@/components/projects/create-task-form";
 import { getProjectById, getTasksByProjectId } from "@/lib/data";
+import EditProjectButton from "@/components/projects/edit-project-button";
+import DeleteProjectButton from "@/components/projects/delete-project-button";
 
 function ProjectLoading() {
   return (
@@ -65,7 +66,7 @@ async function ProjectContent({ params }) {
       </Link>
 
       {/* Project heading */}
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
         <div>
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <FolderKanban size={17} />
@@ -81,13 +82,18 @@ async function ProjectContent({ params }) {
           </p>
         </div>
 
-        <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
-          {totalTasks === 0
-            ? "Not Started"
-            : completedTasks === totalTasks
-              ? "Completed"
-              : "In Progress"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+  <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
+    {totalTasks === 0
+      ? "Not Started"
+      : completedTasks === totalTasks
+        ? "Completed"
+        : "In Progress"}
+  </span>
+
+  <EditProjectButton projectId={projectId} />
+   <DeleteProjectButton projectId={project.id} />
+</div>
       </div>
 
       {/* Project statistics */}

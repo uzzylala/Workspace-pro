@@ -1,20 +1,25 @@
 import Link from "next/link";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
 import { getRecentProjects } from "@/lib/data";
+import CreateProjectButton from "@/components/projects/create-project-button";
 
 export default async function ProjectsPage() {
   const projects = await getRecentProjects();
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Projects
-        </h1>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Projects
+          </h1>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Manage and track all your workspace projects.
-        </p>
+          <p className="mt-2 text-sm text-slate-500">
+            Manage and track all your workspace projects.
+          </p>
+        </div>
+
+        <CreateProjectButton />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
