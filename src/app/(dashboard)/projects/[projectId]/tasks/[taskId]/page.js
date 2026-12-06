@@ -7,7 +7,7 @@ export default async function TaskDetailsPage({ params }) {
 
   const task = await getTaskById(taskId);
 
-  if (!task || task.projectId !== projectId) {
+  if (!task || String(task.project_id) !== projectId) {
     notFound();
   }
 

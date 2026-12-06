@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 
 import CreateTaskForm from "@/components/projects/create-task-form";
-import { getProjectById } from "@/lib/data";
+import { getProjectById, getTasksByProjectId } from "@/lib/data";
 
 function ProjectLoading() {
   return (
@@ -29,6 +30,28 @@ async function ProjectContent({ params }) {
   if (!project) {
     notFound();
   }
+
+  const tasks = await getTasksByProjectId(projectId);
+
+  // Calculate task statistics
+  const completedTasks = tasks.filter(
+    (task) => task.status === "Completed"
+  ).length;
+
+  const pendingTasks = tasks.filter(
+    (task) => task.status === "Pending"
+  ).length;
+
+  const inProgressTasks = tasks.filter(
+    (task) => task.status === "In Progress"
+  ).length;
+
+  const totalTasks = tasks.length;
+
+  const progress =
+    totalTasks === 0
+      ? 0
+      : Math.round((completedTasks / totalTasks) * 100);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -59,7 +82,11 @@ async function ProjectContent({ params }) {
         </div>
 
         <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
-          {project.status}
+          {totalTasks === 0
+            ? "Not Started"
+            : completedTasks === totalTasks
+              ? "Completed"
+              : "In Progress"}
         </span>
       </div>
 
@@ -77,7 +104,7 @@ async function ProjectContent({ params }) {
           </div>
 
           <p className="mt-5 text-3xl font-bold text-slate-900">
-            {project.progress}%
+            {progress}%
           </p>
         </div>
 
@@ -93,7 +120,7 @@ async function ProjectContent({ params }) {
           </div>
 
           <p className="mt-5 text-3xl font-bold text-slate-900">
-            8
+            {completedTasks}
           </p>
         </div>
 
@@ -109,12 +136,12 @@ async function ProjectContent({ params }) {
           </div>
 
           <p className="mt-5 text-3xl font-bold text-slate-900">
-            4
+            {pendingTasks}
           </p>
         </div>
       </section>
 
-      {/* Project progress */}
+      {/* Project overview */}
       <section className="rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="font-semibold text-slate-900">
           Project overview
@@ -126,36 +153,67 @@ async function ProjectContent({ params }) {
           </span>
 
           <span className="font-semibold text-slate-900">
-            {project.progress}%
+            {progress}%
           </span>
         </div>
 
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-indigo-600"
-            style={{ width: `${project.progress}%` }}
+            className="h-full rounded-full bg-indigo-600 transition-all"
+            style={{ width: `${progress}%` }}
           />
         </div>
 
+        {/* Project tasks */}
         <div className="mt-8 border-t border-slate-100 pt-6">
+          <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">
-                Project Tasks
+              Project Tasks
             </h2>
 
-            <Link
-                href={`/projects/${projectId}/tasks/task-1`}
-                className="mt-4 block rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50"
-            >
-                <p className="text-sm font-semibold text-slate-800">
-                    Create homepage design
-                </p>
+            <span className="text-sm text-slate-500">
+              {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
+            </span>
+          </div>
 
-                <p className="mt-1 text-xs text-slate-500">
-                    High priority · In Progress
-                </p>
-            </Link>
+          {tasks.length === 0 ? (
+            <p className="mt-5 text-sm text-slate-500">
+              No tasks have been created yet.
+            </p>
+          ) : (
+            <div className="mt-5 space-y-3">
+              {tasks.map((task) => (
+                <Link
+                  key={task.id}
+                  href={`/projects/${projectId}/tasks/${task.id}`}
+                  className="block rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50"
+                >
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-800">
+                        {task.title}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {task.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+                        {task.priority}
+                      </span>
+
+                      <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+                        {task.status}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-       
 
         <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
           <CalendarDays size={17} />
@@ -163,24 +221,23 @@ async function ProjectContent({ params }) {
         </div>
       </section>
 
-       {/* create new task */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="font-semibold text-slate-900">
-                Create a new task
-            </h2>
+      {/* Create new task */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <h2 className="font-semibold text-slate-900">
+          Create a new task
+        </h2>
 
-            <p className="mt-2 text-sm text-slate-500">
-                Add a task to this project.
-            </p>
+        <p className="mt-2 text-sm text-slate-500">
+          Add a task to this project.
+        </p>
 
-            <div className="mt-6">
-            <CreateTaskForm projectId={projectId} />
-            </div>
-        </section>
+        <div className="mt-6">
+          <CreateTaskForm projectId={projectId} />
+        </div>
+      </section>
     </div>
   );
 }
-
 
 export async function generateMetadata({ params }) {
   const { projectId } = await params;
