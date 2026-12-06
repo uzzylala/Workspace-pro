@@ -2,92 +2,6 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { query } from "@/lib/db";
 
-// export async function getRecentProjects() {
-//   "use cache";
-
-//   cacheLife("minutes");
-//   cacheTag("recent-projects");
-
-//   await new Promise((resolve) => setTimeout(resolve, 2000));
-
-//   return [
-//     {
-//       id: "1",
-//       name: "Website Redesign",
-//       description: "Redesign the company website.",
-//       status: "In Progress",
-//       progress: 75,
-//     },
-//     {
-//       id: "2",
-//       name: "Mobile Application",
-//       description: "Develop the new mobile application.",
-//       status: "In Progress",
-//       progress: 45,
-//     },
-//     {
-//       id: "3",
-//       name: "Marketing Campaign",
-//       description: "Prepare the next marketing campaign.",
-//       status: "Completed",
-//       progress: 100,
-//     },
-//   ];
-// }
-
-// export async function getRecentProjects() {
-//   "use cache";
-
-//   cacheLife("minutes");
-//   cacheTag("recent-projects");
-
-//   const result = await query(`
-//     SELECT
-//       id,
-//       name,
-//       description,
-//       created_at
-//     FROM projects
-//     ORDER BY created_at DESC
-//     LIMIT 5
-//   `);
-
-//   return result.rows;
-// }
-
-// export async function getProjectById(projectId) {
-//   "use cache";
-
-//   cacheLife("minutes");
-//   cacheTag("projects", `project-${projectId}`);
-
-//   const projects = [
-//     {
-//       id: "1",
-//       name: "Website Redesign",
-//       description: "Redesign the company website.",
-//       status: "In Progress",
-//       progress: 75,
-//     },
-//     {
-//       id: "2",
-//       name: "Mobile Application",
-//       description: "Develop the new mobile application.",
-//       status: "In Progress",
-//       progress: 45,
-//     },
-//     {
-//       id: "3",
-//       name: "Marketing Campaign",
-//       description: "Prepare the next marketing campaign.",
-//       status: "Completed",
-//       progress: 100,
-//     },
-//   ];
-
-//   return projects.find((project) => project.id === projectId);
-// }
-
 
 export async function getRecentProjects() {
   "use cache";
@@ -109,7 +23,6 @@ export async function getRecentProjects() {
     LEFT JOIN tasks t ON t.project_id = p.id
     GROUP BY p.id
     ORDER BY p.created_at DESC
-    LIMIT 5
   `);
 
   return result.rows.map((project) => {
@@ -136,7 +49,6 @@ export async function getRecentProjects() {
   });
 }
 
-
 export async function getProjectById(projectId) {
   "use cache";
 
@@ -159,35 +71,6 @@ export async function getProjectById(projectId) {
   return result.rows[0] ?? null;
 }
 
-// export async function getTaskById(taskId) {
-//   "use cache";
-
-//   cacheLife("minutes");
-//   cacheTag("tasks", `task-${taskId}`);
-
-//   const tasks = [
-//     {
-//       id: "task-1",
-//       title: "Create homepage design",
-//       description:
-//         "Design the new homepage layout, including navigation, hero section, and footer.",
-//       status: "In Progress",
-//       priority: "High",
-//       projectId: "1",
-//     },
-//     {
-//       id: "task-2",
-//       title: "Implement responsive navigation",
-//       description:
-//         "Build responsive navigation for desktop, tablet, and mobile screens.",
-//       status: "Pending",
-//       priority: "Medium",
-//       projectId: "1",
-//     },
-//   ];
-
-//   return tasks.find((task) => task.id === taskId);
-// }
 export async function getTasksByProjectId(projectId) {
   "use cache";
 
@@ -213,7 +96,6 @@ export async function getTasksByProjectId(projectId) {
 
   return result.rows;
 }
-
 
 export async function getTaskById(taskId) {
   "use cache";
@@ -244,7 +126,6 @@ export async function getTaskById(taskId) {
   return result.rows[0] ?? null;
 }
 
-
 export async function getDashboardStats() {
   "use cache";
 
@@ -269,3 +150,49 @@ export async function getDashboardStats() {
   return result.rows[0];
 }
 
+
+export async function getProjects({ search = "", status = "" } = {}) {
+  const result = await query(
+    `
+      WITH project_counts AS (
+        SELECT
+          p.id,
+          p.name,
+          p.description,
+          p.created_at,
+          COUNT(t.id)::INTEGER AS total_tasks,
+          COUNT(t.id) FILTER (
+            WHERE t.status = 'Completed'
+          )::INTEGER AS completed_tasks
+        FROM projects p
+        LEFT JOIN tasks t ON t.project_id = p.id
+        GROUP BY p.id
+      ),
+      projects_with_status AS (
+        SELECT
+          *,
+          CASE
+            WHEN total_tasks = 0 THEN 'Not Started'
+            WHEN completed_tasks = total_tasks THEN 'Completed'
+            ELSE 'In Progress'
+          END AS status,
+          CASE
+            WHEN total_tasks = 0 THEN 0
+            ELSE ROUND(
+              (completed_tasks::NUMERIC / total_tasks) * 100
+            )::INTEGER
+          END AS progress
+        FROM project_counts
+      )
+      SELECT *
+      FROM projects_with_status
+      WHERE
+        ($1 = '' OR name ILIKE '%' || $1 || '%')
+        AND ($2 = '' OR status = $2)
+      ORDER BY created_at DESC
+    `,
+    [search.trim(), status]
+  );
+
+  return result.rows;
+}
