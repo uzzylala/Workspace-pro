@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+
+import { useToast } from "@/components/ui/toast-provider";
 import { updateTask } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
 const initialState = {
@@ -13,6 +15,8 @@ export default function EditTaskForm({
   projectId,
   onCancel,
 }) {
+  const { showToast } = useToast();
+
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(
     task.description || ""
@@ -27,10 +31,11 @@ export default function EditTaskForm({
   useEffect(
     function () {
       if (state.success) {
+        showToast("Task updated successfully");
         onCancel();
       }
     },
-    [state.success, onCancel]
+    [state.success, onCancel, showToast]
   );
 
   return (
@@ -97,12 +102,8 @@ export default function EditTaskForm({
         </select>
       </div>
 
-      {state.message && (
-        <p
-          className={`text-sm ${
-            state.success ? "text-emerald-600" : "text-red-600"
-          }`}
-        >
+      {state.message && !state.success && (
+        <p className="text-sm text-red-600" aria-live="polite">
           {state.message}
         </p>
       )}

@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
 
+import ProjectSkeleton from "./project-skeleton";
+
 export default function ProjectResults({ initialData }) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
@@ -85,19 +87,15 @@ export default function ProjectResults({ initialData }) {
 
   return (
     <div aria-busy={isLoading}>
-      {isLoading && (
-        <p className="mb-3 text-xs text-slate-400">
-          Updating projects...
-        </p>
-      )}
-
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}
         </p>
       )}
 
-      {projects.length === 0 ? (
+      {isLoading ? (
+        <ProjectSkeleton />
+      ) : projects.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           No projects found.
         </p>

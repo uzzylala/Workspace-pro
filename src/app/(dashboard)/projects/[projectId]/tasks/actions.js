@@ -278,7 +278,7 @@ export async function deleteTask(previousState, formData) {
     };
   }
 
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${projectId}?toast=task-deleted`);
 }
 
 

@@ -60,7 +60,7 @@ export async function createProject(previousState, formData) {
     };
   }
 
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${projectId}?toast=project-created`);
 }
 
 
@@ -136,7 +136,7 @@ export async function updateProject(previousState, formData) {
     };
   }
 
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${projectId}?toast=project-updated`);
 }
 
 
@@ -178,5 +178,5 @@ export async function deleteProject(previousState, formData) {
     };
   }
 
-  redirect("/projects");
+  redirect("/projects?toast=project-deleted");
 }

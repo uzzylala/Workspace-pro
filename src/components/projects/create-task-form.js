@@ -1,7 +1,9 @@
-
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { useToast } from "@/components/ui/toast-provider";
 import { createTask } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
 const initialState = {
@@ -10,6 +12,9 @@ const initialState = {
 };
 
 export default function CreateTaskForm({ projectId }) {
+  const router = useRouter();
+  const { showToast } = useToast();
+
   const [state, formAction, isPending] = useActionState(
     createTask,
     initialState
@@ -24,8 +29,11 @@ export default function CreateTaskForm({ projectId }) {
       setTitle("");
       setDescription("");
       setPriority("Medium");
+
+      showToast("Task created successfully");
+      router.refresh();
     }
-  }, [state]);
+  }, [state, router, showToast]);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -41,6 +49,7 @@ export default function CreateTaskForm({ projectId }) {
           onChange={(event) => setTitle(event.target.value)}
           placeholder="e.g. Design the login page"
           className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm"
+          disabled={isPending}
         />
       </div>
 
@@ -54,6 +63,7 @@ export default function CreateTaskForm({ projectId }) {
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Describe what needs to be done..."
           className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm"
+          disabled={isPending}
         />
       </div>
 
@@ -65,6 +75,7 @@ export default function CreateTaskForm({ projectId }) {
           value={priority}
           onChange={(event) => setPriority(event.target.value)}
           className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm"
+          disabled={isPending}
         >
           <option value="Low">Low</option>
           <option value="Medium">Medium</option>
@@ -72,15 +83,8 @@ export default function CreateTaskForm({ projectId }) {
         </select>
       </div>
 
-      {state.message && (
-        <p
-          aria-live="polite"
-          className={
-            state.success
-              ? "text-sm text-emerald-600"
-              : "text-sm text-red-600"
-          }
-        >
+      {state.message && !state.success && (
+        <p aria-live="polite" className="text-sm text-red-600">
           {state.message}
         </p>
       )}

@@ -32,10 +32,9 @@ export default function TaskDetailsClient({
     <div className="rounded-xl border border-slate-200 bg-white p-8">
       
 <div className="flex flex-wrap items-start justify-between gap-4">
-  <h1 className="text-2xl font-bold text-slate-900">
-    {task.title}
-  </h1>
-
+  <h1 className="min-w-0 flex-1 text-2xl font-bold text-slate-900 [overflow-wrap:anywhere]">
+  {task.title}
+</h1>
   <div className="flex flex-wrap items-center gap-2">
     <button
       type="button"
@@ -53,9 +52,9 @@ export default function TaskDetailsClient({
 </div>
 
 
-      <p className="mt-4 leading-7 text-slate-600">
-        {task.description}
-      </p>
+      <p className="mt-4 whitespace-pre-wrap leading-7 text-slate-600 [overflow-wrap:anywhere]">
+  {task.description}
+</p>
 
       <div className="mt-6 flex gap-3">
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs text-indigo-700">

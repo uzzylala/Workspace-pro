@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+
+import { useToast } from "@/components/ui/toast-provider";
 import { updateTaskStatus } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
 const initialState = {
@@ -13,10 +15,18 @@ export default function TaskStatusForm({
   projectId,
   currentStatus,
 }) {
+  const { showToast } = useToast();
+
   const [state, formAction, isPending] = useActionState(
     updateTaskStatus,
     initialState
   );
+
+  useEffect(() => {
+    if (state.success) {
+      showToast("Task status updated successfully");
+    }
+  }, [state.success, showToast]);
 
   return (
     <form action={formAction} className="mt-8 border-t border-slate-100 pt-6">
@@ -52,12 +62,8 @@ export default function TaskStatusForm({
         </button>
       </div>
 
-      {state.message && (
-        <p
-          className={`mt-3 text-sm ${
-            state.success ? "text-emerald-600" : "text-red-600"
-          }`}
-        >
+      {state.message && !state.success && (
+        <p className="mt-3 text-sm text-red-600" aria-live="polite">
           {state.message}
         </p>
       )}

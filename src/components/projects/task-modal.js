@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-// import Link from "next/link";
 import { X } from "lucide-react";
 
 export default function TaskModal({
@@ -19,11 +18,16 @@ export default function TaskModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+        aria-labelledby="task-modal-title"
+        className="flex min-w-0 max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+        {/* Fixed modal header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4">
+          <h2
+            id="task-modal-title"
+            className="text-lg font-semibold text-slate-900"
+          >
             Task Details
           </h2>
 
@@ -37,9 +41,15 @@ export default function TaskModal({
           </button>
         </div>
 
-        {children}
+        {/* Vertically scrollable content */}
+        <div className="min-h-0 min-w-0 w-full flex-1 overflow-y-auto overflow-x-hidden p-5">
+          <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
+            {children}
+          </div>
+        </div>
 
-        <div className="mt-6 border-t border-slate-100 pt-4">
+        {/* Fixed modal footer */}
+        <div className="shrink-0 border-t border-slate-100 px-6 py-4">
           <a
             href={`/projects/${projectId}/tasks/${taskId}`}
             className="text-sm font-medium text-indigo-600 hover:text-indigo-700"

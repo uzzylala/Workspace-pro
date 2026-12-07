@@ -1,10 +1,10 @@
-
 import Link from "next/link";
 import { getRecentProjects } from "@/lib/data";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
 
 export default async function RecentProjects() {
   const projects = await getRecentProjects();
+  const recentProjects = projects.slice(0, 3);
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2">
@@ -19,10 +19,16 @@ export default async function RecentProjects() {
           </p>
         </div>
 
-        <ArrowUpRight size={20} className="text-slate-400" />
+        <Link
+          href="/projects"
+          className="flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+        >
+          View all
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
 
-      {projects.length === 0 ? (
+      {recentProjects.length === 0 ? (
         <div className="mt-8 flex min-h-40 flex-col items-center justify-center text-center">
           <FolderKanban size={28} className="text-slate-300" />
 
@@ -36,16 +42,13 @@ export default async function RecentProjects() {
         </div>
       ) : (
         <div className="mt-6 space-y-5">
-          {projects.map((project) => (
+          {recentProjects.map((project) => (
             <div key={project.id}>
               <div className="flex items-center justify-between gap-4">
-                <div>
-                  <Link
-                    href={`/projects/${project.id}`}
-                    className="text-sm font-semibold text-slate-800 hover:text-indigo-600"
-                  >
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-slate-800">
                     {project.name}
-                  </Link>
+                  </h3>
 
                   <p className="mt-1 text-xs text-slate-500">
                     {project.description}

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
+import TaskSkeleton from "./task-skeleton";
+
 export default function TaskResults({
   projectId,
   initialData,
@@ -16,6 +18,11 @@ export default function TaskResults({
   const [error, setError] = useState("");
 
   const isFirstRender = useRef(true);
+
+  // Synchronize with refreshed Server Component data.
+  useEffect(() => {
+    setData(initialData);
+  }, [initialData]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -89,19 +96,15 @@ export default function TaskResults({
 
   return (
     <div aria-busy={isLoading}>
-      {isLoading && (
-        <p className="mb-3 text-xs text-slate-400">
-          Updating tasks...
-        </p>
-      )}
-
       {error && (
         <p role="alert" className="mb-4 text-sm text-red-600">
           {error}
         </p>
       )}
 
-      {tasks.length === 0 ? (
+      {isLoading ? (
+        <TaskSkeleton />
+      ) : tasks.length === 0 ? (
         <p className="mt-5 text-sm text-slate-500">
           No matching tasks found.
         </p>
@@ -114,15 +117,15 @@ export default function TaskResults({
               className="block rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50"
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    {task.title}
-                  </h3>
+                <div className="min-w-0 flex-1">
+  <h3 className="break-words text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">
+    {task.title}
+  </h3>
 
-                  <p className="mt-1 text-xs text-slate-500">
-                    {task.description}
-                  </p>
-                </div>
+  <p className="mt-1 line-clamp-2 text-xs text-slate-500 [overflow-wrap:anywhere]">
+    {task.description}
+  </p>
+</div>
 
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
