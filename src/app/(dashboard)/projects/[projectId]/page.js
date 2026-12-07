@@ -10,9 +10,12 @@ import {
 } from "lucide-react";
 
 import CreateTaskForm from "@/components/projects/create-task-form";
-import { getProjectById, getTasksByProjectId } from "@/lib/data";
+import { getProjectById, getTasksByProjectId, getFilteredTasks } from "@/lib/data";
 import EditProjectButton from "@/components/projects/edit-project-button";
 import DeleteProjectButton from "@/components/projects/delete-project-button";
+import TaskSearch from "@/components/projects/task-search";
+import TaskFilters from "@/components/projects/task-filters";
+import TaskResults from "@/components/projects/task-results";
 
 function ProjectLoading() {
   return (
@@ -23,17 +26,34 @@ function ProjectLoading() {
   );
 }
 
-async function ProjectContent({ params }) {
+async function ProjectContent({ params, searchParams }) {
   const { projectId } = await params;
+  const queryParams = await searchParams;
 
   const project = await getProjectById(projectId);
+
+  const resolvedSearchParams = await searchParams;
+const search = resolvedSearchParams.search || "";
+const status = resolvedSearchParams.status || "";
+const priority = resolvedSearchParams.priority || "";
+const page = resolvedSearchParams.page || "1";
 
   if (!project) {
     notFound();
   }
 
-  const tasks = await getTasksByProjectId(projectId);
-
+const [tasks, filteredData] = await Promise.all([
+  getTasksByProjectId(projectId),
+  getFilteredTasks({
+    projectId,
+    search,
+    status,
+    priority,
+    page,
+    limit: 6,
+  }),
+]);
+  
   // Calculate task statistics
   const completedTasks = tasks.filter(
     (task) => task.status === "Completed"
@@ -171,55 +191,34 @@ async function ProjectContent({ params }) {
         </div>
 
         {/* Project tasks */}
-        <div className="mt-8 border-t border-slate-100 pt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">
-              Project Tasks
-            </h2>
+<div className="mt-8 border-t border-slate-100 pt-6">
+  <div className="flex items-center justify-between">
+    <h2 className="font-semibold text-slate-900">
+      Project Tasks
+    </h2>
 
-            <span className="text-sm text-slate-500">
-              {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
-            </span>
-          </div>
+    <span className="text-sm text-slate-500">
+      {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
+    </span>
+  </div>
 
-          {tasks.length === 0 ? (
-            <p className="mt-5 text-sm text-slate-500">
-              No tasks have been created yet.
-            </p>
-          ) : (
-            <div className="mt-5 space-y-3">
-              {tasks.map((task) => (
-                <Link
-                  key={task.id}
-                  href={`/projects/${projectId}/tasks/${task.id}`}
-                  className="block rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50"
-                >
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-800">
-                        {task.title}
-                      </h3>
+  <div className="mt-5 space-y-3">
+    <Suspense fallback={<p>Loading search...</p>}>
+      <TaskSearch />
+    </Suspense>
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        {task.description}
-                      </p>
-                    </div>
+    <Suspense fallback={<p>Loading filters...</p>}>
+      <TaskFilters />
+    </Suspense>
+  </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-                        {task.priority}
-                      </span>
-
-                      <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-                        {task.status}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+  <Suspense fallback={<p className="mt-5">Loading tasks...</p>}>
+  <TaskResults
+  projectId={projectId}
+  initialData={filteredData}
+/>
+  </Suspense>
+</div>
 
         <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
           <CalendarDays size={17} />
@@ -262,10 +261,13 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function ProjectDetailsPage({ params }) {
+export default function ProjectDetailsPage({ params, searchParams }) {
   return (
     <Suspense fallback={<ProjectLoading />}>
-      <ProjectContent params={params} />
+      <ProjectContent
+        params={params}
+        searchParams={searchParams}
+      />
     </Suspense>
   );
 }

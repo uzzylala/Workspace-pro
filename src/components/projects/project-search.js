@@ -27,11 +27,18 @@ export default function ProjectSearch() {
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(currentParams);
 
-      if (search.trim()) {
-        params.set("search", search.trim());
-      } else {
-        params.delete("search");
-      }
+const nextSearch = search.trim();
+const existingSearch = params.get("search") || "";
+
+if (nextSearch !== existingSearch) {
+  params.delete("page");
+}
+
+if (nextSearch) {
+  params.set("search", nextSearch);
+} else {
+  params.delete("search");
+}
 
       const queryString = params.toString();
 

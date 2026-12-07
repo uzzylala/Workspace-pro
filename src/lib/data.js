@@ -97,6 +97,81 @@ export async function getTasksByProjectId(projectId) {
   return result.rows;
 }
 
+
+export async function getFilteredTasks({
+  projectId,
+  search = "",
+  status = "",
+  priority = "",
+  page = 1,
+  limit = 6,
+}) {
+  const currentPage = Math.max(1, Number(page) || 1);
+  const pageSize = Math.max(1, Number(limit) || 6);
+  const offset = (currentPage - 1) * pageSize;
+
+  const result = await query(
+    `
+      WITH filtered_tasks AS (
+        SELECT
+          id,
+          project_id,
+          title,
+          description,
+          priority,
+          status,
+          created_at
+        FROM tasks
+        WHERE
+          project_id = $1
+          AND ($2 = '' OR title ILIKE '%' || $2 || '%')
+          AND ($3 = '' OR status = $3)
+          AND ($4 = '' OR priority = $4)
+      ),
+      total_count AS (
+        SELECT COUNT(*)::INTEGER AS total_tasks
+        FROM filtered_tasks
+      ),
+      paginated_tasks AS (
+        SELECT *
+        FROM filtered_tasks
+        ORDER BY created_at DESC
+        LIMIT $5
+        OFFSET $6
+      )
+      SELECT
+        paginated_tasks.*,
+        total_count.total_tasks
+      FROM total_count
+      LEFT JOIN paginated_tasks ON TRUE
+      ORDER BY paginated_tasks.created_at DESC
+    `,
+    [
+      projectId,
+      search.trim(),
+      status,
+      priority,
+      pageSize,
+      offset,
+    ]
+  );
+
+  const totalTasks = result.rows[0]?.total_tasks ?? 0;
+
+  const tasks = result.rows
+    .filter((task) => task.id !== null)
+    .map(({ total_tasks, ...task }) => task);
+
+  return {
+    tasks,
+    totalTasks,
+    totalPages: Math.ceil(totalTasks / pageSize),
+    currentPage,
+    pageSize,
+  };
+}
+
+
 export async function getTaskById(taskId) {
   "use cache";
 
@@ -151,7 +226,16 @@ export async function getDashboardStats() {
 }
 
 
-export async function getProjects({ search = "", status = "" } = {}) {
+export async function getProjects({
+  search = "",
+  status = "",
+  page = 1,
+  limit = 6,
+} = {}) {
+  const currentPage = Math.max(1, Number(page) || 1);
+  const pageSize = Math.max(1, Number(limit) || 6);
+  const offset = (currentPage - 1) * pageSize;
+
   const result = await query(
     `
       WITH project_counts AS (
@@ -183,16 +267,47 @@ export async function getProjects({ search = "", status = "" } = {}) {
             )::INTEGER
           END AS progress
         FROM project_counts
+      ),
+      filtered_projects AS (
+        SELECT *
+        FROM projects_with_status
+        WHERE
+          ($1 = '' OR name ILIKE '%' || $1 || '%')
+          AND ($2 = '' OR status = $2)
+      ),
+      total_count AS (
+        SELECT COUNT(*)::INTEGER AS total_projects
+        FROM filtered_projects
+      ),
+      paginated_projects AS (
+        SELECT *
+        FROM filtered_projects
+        ORDER BY created_at DESC
+        LIMIT $3
+        OFFSET $4
       )
-      SELECT *
-      FROM projects_with_status
-      WHERE
-        ($1 = '' OR name ILIKE '%' || $1 || '%')
-        AND ($2 = '' OR status = $2)
-      ORDER BY created_at DESC
+      SELECT
+        paginated_projects.*,
+        total_count.total_projects
+      FROM total_count
+      LEFT JOIN paginated_projects ON TRUE
+      ORDER BY paginated_projects.created_at DESC
     `,
-    [search.trim(), status]
+    [search.trim(), status, pageSize, offset]
   );
 
-  return result.rows;
+  const totalProjects = result.rows[0]?.total_projects ?? 0;
+
+  const projects = result.rows
+    .filter((project) => project.id !== null)
+    .map(({ total_projects, ...project }) => project);
+
+  return {
+    projects,
+    totalProjects,
+    totalPages: Math.ceil(totalProjects / pageSize),
+    currentPage,
+    pageSize,
+  };
 }
+

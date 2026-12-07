@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -6,18 +5,17 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
 
-export default function ProjectResults({ initialProjects }) {
+export default function ProjectResults({ initialData }) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
 
-  const [projects, setProjects] = useState(initialProjects);
+  const [data, setData] = useState(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const isFirstRender = useRef(true);
 
   useEffect(() => {
-    // Use the server-provided projects on the first render.
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -39,8 +37,9 @@ export default function ProjectResults({ initialProjects }) {
           throw new Error("Unable to load projects.");
         }
 
-        const data = await response.json();
-        setProjects(data);
+        const result = await response.json();
+
+        setData(result);
       } catch (error) {
         if (error.name !== "AbortError") {
           setError("Something went wrong while loading projects.");
@@ -57,6 +56,33 @@ export default function ProjectResults({ initialProjects }) {
     return () => controller.abort();
   }, [queryString]);
 
+  function changePage(page) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    params.set("page", String(page));
+
+    window.history.replaceState(
+      null,
+      "",
+      `?${params.toString()}`
+    );
+  }
+
+  const {
+    projects,
+    totalProjects,
+    totalPages,
+    currentPage,
+    pageSize,
+  } = data;
+
+  const start =
+    totalProjects === 0
+      ? 0
+      : (currentPage - 1) * pageSize + 1;
+
+  const end = Math.min(currentPage * pageSize, totalProjects);
+
   return (
     <div aria-busy={isLoading}>
       {isLoading && (
@@ -72,35 +98,24 @@ export default function ProjectResults({ initialProjects }) {
       )}
 
       {projects.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <FolderKanban
-            size={32}
-            className="mx-auto text-slate-400"
-          />
-
-          <h2 className="mt-4 font-semibold text-slate-900">
-            No projects found
-          </h2>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Try changing your search or status filter.
-          </p>
-        </div>
+        <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          No projects found.
+        </p>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((project) => (
             <Link
               key={project.id}
               href={`/projects/${project.id}`}
-              className="group rounded-xl border border-slate-200 bg-white p-6 transition hover:border-indigo-300 hover:shadow-md"
+              className="group rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between">
                 <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
                   <FolderKanban size={22} />
                 </div>
 
                 <ArrowUpRight
-                  size={19}
+                  size={18}
                   className="text-slate-400 transition group-hover:text-indigo-600"
                 />
               </div>
@@ -109,16 +124,16 @@ export default function ProjectResults({ initialProjects }) {
                 {project.name}
               </h2>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 line-clamp-2 text-sm text-slate-500">
                 {project.description}
               </p>
 
-              <div className="mt-5 flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  {project.status}
+              <div className="mt-5 flex items-center justify-between text-xs">
+                <span className="text-slate-500">
+                  {project.total_tasks} tasks
                 </span>
 
-                <span className="text-xs font-semibold text-indigo-600">
+                <span className="font-medium text-indigo-600">
                   {project.progress}% complete
                 </span>
               </div>
@@ -129,8 +144,46 @@ export default function ProjectResults({ initialProjects }) {
                   style={{ width: `${project.progress}%` }}
                 />
               </div>
+
+              <div className="mt-4">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                  {project.status}
+                </span>
+              </div>
             </Link>
           ))}
+        </div>
+      )}
+
+      {totalPages > 0 && (
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p className="text-sm text-slate-500">
+            Showing {start}–{end} of {totalProjects} projects
+          </p>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => changePage(currentPage - 1)}
+              disabled={currentPage <= 1 || isLoading}
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            <span className="text-sm text-slate-600">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => changePage(currentPage + 1)}
+              disabled={currentPage >= totalPages || isLoading}
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
     </div>

@@ -9,12 +9,18 @@ import ProjectStatusFilter from "@/components/projects/project-status-filter";
 import ProjectResults from "@/components/projects/project-results";
 
 export default async function ProjectsPage({ searchParams }) {
-  const params = await searchParams;
+ const params = await searchParams;
 
   const search = params.search || "";
   const status = params.status || "";
+  const page = params.page || "1";
 
-  const projects = await getProjects({ search, status });
+  const initialData = await getProjects({
+    search,
+    status,
+    page,
+    limit: 6,
+  });
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -52,8 +58,8 @@ export default async function ProjectsPage({ searchParams }) {
         </div>
       </div>
 
-      <Suspense fallback={<p className="text-sm text-slate-500">Loading projects...</p>}>
-        <ProjectResults initialProjects={projects} />
+      <Suspense fallback={<p>Loading projects...</p>}>
+        <ProjectResults initialData={initialData} />
       </Suspense>
     </div>
   );

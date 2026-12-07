@@ -7,10 +7,16 @@ export async function GET(request) {
 
     const search = searchParams.get("search") || "";
     const status = searchParams.get("status") || "";
+    const page = searchParams.get("page") || "1";
 
-    const projects = await getProjects({ search, status });
+    const result = await getProjects({
+      search,
+      status,
+      page,
+      limit: 6,
+    });
 
-    return NextResponse.json(projects);
+    return NextResponse.json(result);
   } catch (error) {
     console.error("Fetch projects error:", error);
 

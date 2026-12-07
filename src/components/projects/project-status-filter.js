@@ -9,13 +9,19 @@ export default function ProjectStatusFilter() {
   const status = searchParams.get("status") || "";
 
   function handleStatusChange(value) {
-    const params = new URLSearchParams(searchParams.toString());
+   const params = new URLSearchParams(searchParams.toString());
 
-    if (value) {
-      params.set("status", value);
-    } else {
-      params.delete("status");
-    }
+const existingValue = params.get(name) || "";
+
+if (name === "status" && value !== existingValue) {
+  params.delete("page");
+}
+
+if (value) {
+  params.set(name, value);
+} else {
+  params.delete(name);
+}
 
     const queryString = params.toString();
 
