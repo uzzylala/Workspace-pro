@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { query } from "@/lib/db";
 import { requireWorkspace } from "@/lib/auth/require-workspace";
+import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 
 
 export async function createProject(previousState, formData) {
@@ -32,8 +33,8 @@ export async function createProject(previousState, formData) {
 
   let projectId;
 
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
   try {
-    const workspace = await requireWorkspace();
 
     const result = await query(
       `
@@ -107,8 +108,8 @@ export async function updateProject(previousState, formData) {
     };
   }
 
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
   try {
-    const workspace = await requireWorkspace();
 
     const result = await query(
       `
@@ -167,8 +168,8 @@ export async function deleteProject(previousState, formData) {
     };
   }
 
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
   try {
-    const workspace = await requireWorkspace();
 
     const result = await query(
       `

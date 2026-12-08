@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 
 import { query } from "@/lib/db";
 import { updateTag } from "next/cache";
+import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
+import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { requireWorkspace } from "@/lib/auth/require-workspace";
 
 
@@ -47,7 +49,8 @@ export async function createTask(previousState, formData) {
     };
   }
 
-  const workspace = await requireWorkspace();
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
+const user = await getCurrentUser();
 
   try {
     const projectResult = await query(
@@ -68,22 +71,24 @@ export async function createTask(previousState, formData) {
     }
 
     await query(
-      `
-        INSERT INTO tasks (
-          project_id,
-          title,
-          description,
-          priority
-        )
-        VALUES ($1, $2, $3, $4)
-      `,
-      [
-        projectId,
-        title.trim(),
-        description.trim(),
-        priority,
-      ]
-    );
+  `
+    INSERT INTO tasks (
+      project_id,
+      title,
+      description,
+      priority,
+      created_by
+    )
+    VALUES ($1, $2, $3, $4, $5)
+  `,
+  [
+    projectId,
+    title.trim(),
+    description.trim(),
+    priority,
+    user.id,
+  ]
+);
 
     updateTag("tasks");
     updateTag(`project-${projectId}`);
@@ -110,10 +115,7 @@ export async function updateTaskStatus(previousState, formData) {
   const status = formData.get("status");
 
   if (!["Pending", "In Progress", "Completed"].includes(status)) {
-    return {
-      success: false,
-      message: "Please select a valid status.",
-    };
+    return { success: false, message: "Please select a valid status." };
   }
 
   if (
@@ -122,13 +124,15 @@ export async function updateTaskStatus(previousState, formData) {
     typeof projectId !== "string" ||
     !/^[1-9]\d*$/.test(projectId)
   ) {
-    return {
-      success: false,
-      message: "Invalid task or project.",
-    };
+    return { success: false, message: "Invalid task or project." };
   }
 
   const workspace = await requireWorkspace();
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { success: false, message: "You must be signed in." };
+  }
 
   try {
     const result = await query(
@@ -140,15 +144,22 @@ export async function updateTaskStatus(previousState, formData) {
           AND t.project_id = $3
           AND p.id = t.project_id
           AND p.workspace_id = $4
+          AND (
+            $5 IN ('owner', 'admin')
+            OR (
+              $5 = 'member'
+              AND t.assigned_to = $6
+            )
+          )
         RETURNING t.id
       `,
-      [status, taskId, projectId, workspace.id]
+      [status, taskId, projectId, workspace.id, workspace.role, user.id]
     );
 
     if (result.rows.length === 0) {
       return {
         success: false,
-        message: "Task not found.",
+        message: "Task not found or you do not have permission to update it.",
       };
     }
 
@@ -158,10 +169,7 @@ export async function updateTaskStatus(previousState, formData) {
     updateTag(`workspace-${workspace.id}-tasks`);
     updateTag(`workspace-${workspace.id}-stats`);
 
-    return {
-      success: true,
-      message: "Task status updated successfully!",
-    };
+    return { success: true, message: "Task status updated successfully!" };
   } catch (error) {
     console.error("Update task status error:", error);
 
@@ -216,7 +224,7 @@ export async function updateTask(previousState, formData) {
     };
   }
 
-  const workspace = await requireWorkspace();
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
 
   try {
     const result = await query(
@@ -286,7 +294,7 @@ export async function deleteTask(previousState, formData) {
     };
   }
 
-  const workspace = await requireWorkspace();
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
 
   try {
     const result = await query(
@@ -331,4 +339,82 @@ export async function deleteTask(previousState, formData) {
   }
 }
 
+export async function assignTask(previousState, formData) {
+  const taskId = formData.get("taskId");
+  const projectId = formData.get("projectId");
+  const assigneeId = formData.get("assigneeId");
+
+  if (
+    typeof taskId !== "string" ||
+    !/^[1-9]\d*$/.test(taskId) ||
+    typeof projectId !== "string" ||
+    !/^[1-9]\d*$/.test(projectId)
+  ) {
+    return {
+      success: false,
+      message: "Invalid task or project.",
+    };
+  }
+
+  if (
+    typeof assigneeId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      assigneeId
+    )
+  ) {
+    return {
+      success: false,
+      message: "Invalid assignee.",
+    };
+  }
+
+  const workspace = await requireWorkspaceRole(["owner", "admin"]);
+
+  try {
+    const result = await query(
+      `
+        UPDATE tasks t
+        SET assigned_to = $1
+        FROM projects p
+        WHERE t.id = $2
+          AND t.project_id = $3
+          AND p.id = t.project_id
+          AND p.workspace_id = $4
+          AND EXISTS (
+            SELECT 1
+            FROM workspace_members wm
+            WHERE wm.workspace_id = p.workspace_id
+              AND wm.user_id = $1
+              AND wm.role IN ('admin', 'member')
+          )
+        RETURNING t.id
+      `,
+      [assigneeId, taskId, projectId, workspace.id]
+    );
+
+    if (result.rows.length === 0) {
+      return {
+        success: false,
+        message: "Task or eligible workspace member not found.",
+      };
+    }
+
+    updateTag("tasks");
+    updateTag(`task-${taskId}`);
+    updateTag(`project-${projectId}`);
+    updateTag(`workspace-${workspace.id}-tasks`);
+
+    return {
+      success: true,
+      message: "Task assigned successfully!",
+    };
+  } catch (error) {
+    console.error("Assign task error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while assigning the task.",
+    };
+  }
+}
 
