@@ -8,5 +8,7 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/projects/:path*",
+    "/team/:path*",
+    "/analytics/:path*",
   ],
 };
