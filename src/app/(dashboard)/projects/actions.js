@@ -72,8 +72,6 @@ export async function createProject(previousState, formData) {
   redirect(`/projects/${projectId}?toast=project-created`);
 }
 
-
-
 export async function updateProject(previousState, formData) {
   const projectId = formData.get("projectId");
   const name = formData.get("name");
@@ -110,18 +108,23 @@ export async function updateProject(previousState, formData) {
   }
 
   try {
+    const workspace = await requireWorkspace();
+
     const result = await query(
       `
         UPDATE projects
-        SET name = $1,
-            description = $2
+        SET
+          name = $1,
+          description = $2
         WHERE id = $3
+          AND workspace_id = $4
         RETURNING id
       `,
       [
         name.trim(),
         description?.trim() || null,
         projectId,
+        workspace.id,
       ]
     );
 
@@ -136,6 +139,8 @@ export async function updateProject(previousState, formData) {
     updateTag("projects");
     updateTag("dashboard-stats");
     updateTag(`project-${projectId}`);
+    updateTag(`workspace-${workspace.id}-projects`);
+    updateTag(`workspace-${workspace.id}-stats`);
 
   } catch (error) {
     console.error("Update project error:", error);
@@ -149,11 +154,13 @@ export async function updateProject(previousState, formData) {
   redirect(`/projects/${projectId}?toast=project-updated`);
 }
 
-
 export async function deleteProject(previousState, formData) {
   const projectId = formData.get("projectId");
 
-  if (typeof projectId !== "string" || !/^[1-9]\d*$/.test(projectId)) {
+  if (
+    typeof projectId !== "string" ||
+    !/^[1-9]\d*$/.test(projectId)
+  ) {
     return {
       success: false,
       message: "Invalid project.",
@@ -161,11 +168,16 @@ export async function deleteProject(previousState, formData) {
   }
 
   try {
+    const workspace = await requireWorkspace();
+
     const result = await query(
-      `DELETE FROM projects
-       WHERE id = $1
-       RETURNING id`,
-      [projectId]
+      `
+        DELETE FROM projects
+        WHERE id = $1
+          AND workspace_id = $2
+        RETURNING id
+      `,
+      [projectId, workspace.id]
     );
 
     if (result.rows.length === 0) {
@@ -179,6 +191,9 @@ export async function deleteProject(previousState, formData) {
     updateTag("projects");
     updateTag("dashboard-stats");
     updateTag(`project-${projectId}`);
+    updateTag(`workspace-${workspace.id}-projects`);
+    updateTag(`workspace-${workspace.id}-stats`);
+
   } catch (error) {
     console.error("Delete project error:", error);
 
@@ -190,3 +205,4 @@ export async function deleteProject(previousState, formData) {
 
   redirect("/projects?toast=project-deleted");
 }
+
