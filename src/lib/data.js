@@ -1,29 +1,31 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 import { query } from "@/lib/db";
+import { requireWorkspace } from "@/lib/auth/require-workspace";
 
 
 export async function getRecentProjects() {
-  "use cache";
+  const workspace = await requireWorkspace();
 
-  cacheLife("minutes");
-  cacheTag("recent-projects", "tasks");
-
-  const result = await query(`
-    SELECT
-      p.id,
-      p.name,
-      p.description,
-      p.created_at,
-      COUNT(t.id)::INTEGER AS total_tasks,
-      COUNT(t.id) FILTER (
-        WHERE t.status = 'Completed'
-      )::INTEGER AS completed_tasks
-    FROM projects p
-    LEFT JOIN tasks t ON t.project_id = p.id
-    GROUP BY p.id
-    ORDER BY p.created_at DESC
-  `);
+  const result = await query(
+    `
+      SELECT
+        p.id,
+        p.name,
+        p.description,
+        p.created_at,
+        COUNT(t.id)::INTEGER AS total_tasks,
+        COUNT(t.id) FILTER (
+          WHERE t.status = 'Completed'
+        )::INTEGER AS completed_tasks
+      FROM projects p
+      LEFT JOIN tasks t ON t.project_id = p.id
+      WHERE p.workspace_id = $1
+      GROUP BY p.id
+      ORDER BY p.created_at DESC
+    `,
+    [workspace.id]
+  );
 
   return result.rows.map((project) => {
     const totalTasks = project.total_tasks;
@@ -50,10 +52,20 @@ export async function getRecentProjects() {
 }
 
 export async function getProjectById(projectId) {
+  const workspace = await requireWorkspace();
+
+  return getCachedProjectById(projectId, workspace.id);
+}
+
+async function getCachedProjectById(projectId, workspaceId) {
   "use cache";
 
   cacheLife("minutes");
-  cacheTag("projects", `project-${projectId}`);
+  cacheTag(
+    "projects",
+    `project-${projectId}`,
+    `workspace-${workspaceId}-projects`
+  );
 
   const result = await query(
     `
@@ -64,39 +76,51 @@ export async function getProjectById(projectId) {
         created_at
       FROM projects
       WHERE id = $1
+        AND workspace_id = $2
     `,
-    [projectId]
+    [projectId, workspaceId]
   );
 
   return result.rows[0] ?? null;
 }
 
 export async function getTasksByProjectId(projectId) {
+  const workspace = await requireWorkspace();
+
+  return getCachedTasksByProjectId(projectId, workspace.id);
+}
+
+async function getCachedTasksByProjectId(projectId, workspaceId) {
   "use cache";
 
   cacheLife("minutes");
-  cacheTag("tasks", `project-${projectId}`);
+  cacheTag(
+    "tasks",
+    `project-${projectId}`,
+    `workspace-${workspaceId}-tasks`
+  );
 
   const result = await query(
     `
       SELECT
-        id,
-        project_id,
-        title,
-        description,
-        priority,
-        status,
-        created_at
-      FROM tasks
-      WHERE project_id = $1
-      ORDER BY created_at DESC
+        t.id,
+        t.project_id,
+        t.title,
+        t.description,
+        t.priority,
+        t.status,
+        t.created_at
+      FROM tasks t
+      JOIN projects p ON p.id = t.project_id
+      WHERE t.project_id = $1
+        AND p.workspace_id = $2
+      ORDER BY t.created_at DESC
     `,
-    [projectId]
+    [projectId, workspaceId]
   );
 
   return result.rows;
 }
-
 
 export async function getFilteredTasks({
   projectId,
@@ -106,6 +130,8 @@ export async function getFilteredTasks({
   page = 1,
   limit = 6,
 }) {
+  const workspace = await requireWorkspace();
+
   const currentPage = Math.max(1, Number(page) || 1);
   const pageSize = Math.max(1, Number(limit) || 6);
   const offset = (currentPage - 1) * pageSize;
@@ -114,19 +140,21 @@ export async function getFilteredTasks({
     `
       WITH filtered_tasks AS (
         SELECT
-          id,
-          project_id,
-          title,
-          description,
-          priority,
-          status,
-          created_at
-        FROM tasks
+          t.id,
+          t.project_id,
+          t.title,
+          t.description,
+          t.priority,
+          t.status,
+          t.created_at
+        FROM tasks t
+        JOIN projects p ON p.id = t.project_id
         WHERE
-          project_id = $1
-          AND ($2 = '' OR title ILIKE '%' || $2 || '%')
-          AND ($3 = '' OR status = $3)
-          AND ($4 = '' OR priority = $4)
+          t.project_id = $1
+          AND p.workspace_id = $2
+          AND ($3 = '' OR t.title ILIKE '%' || $3 || '%')
+          AND ($4 = '' OR t.status = $4)
+          AND ($5 = '' OR t.priority = $5)
       ),
       total_count AS (
         SELECT COUNT(*)::INTEGER AS total_tasks
@@ -136,8 +164,8 @@ export async function getFilteredTasks({
         SELECT *
         FROM filtered_tasks
         ORDER BY created_at DESC
-        LIMIT $5
-        OFFSET $6
+        LIMIT $6
+        OFFSET $7
       )
       SELECT
         paginated_tasks.*,
@@ -148,6 +176,7 @@ export async function getFilteredTasks({
     `,
     [
       projectId,
+      workspace.id,
       search.trim(),
       status,
       priority,
@@ -171,12 +200,21 @@ export async function getFilteredTasks({
   };
 }
 
-
 export async function getTaskById(taskId) {
+  const workspace = await requireWorkspace();
+
+  return getCachedTaskById(taskId, workspace.id);
+}
+
+async function getCachedTaskById(taskId, workspaceId) {
   "use cache";
 
   cacheLife("minutes");
-  cacheTag("tasks", `task-${taskId}`);
+  cacheTag(
+    "tasks",
+    `task-${taskId}`,
+    `workspace-${workspaceId}-tasks`
+  );
 
   if (!/^[1-9]\d*$/.test(taskId)) {
     return null;
@@ -185,46 +223,71 @@ export async function getTaskById(taskId) {
   const result = await query(
     `
       SELECT
-        id,
-        project_id,
-        title,
-        description,
-        priority,
-        status,
-        created_at
-      FROM tasks
-      WHERE id = $1
+        t.id,
+        t.project_id,
+        t.title,
+        t.description,
+        t.priority,
+        t.status,
+        t.created_at
+      FROM tasks t
+      JOIN projects p ON p.id = t.project_id
+      WHERE t.id = $1
+        AND p.workspace_id = $2
     `,
-    [taskId]
+    [taskId, workspaceId]
   );
 
   return result.rows[0] ?? null;
 }
 
 export async function getDashboardStats() {
+  const workspace = await requireWorkspace();
+
+  return getCachedDashboardStats(workspace.id);
+}
+
+async function getCachedDashboardStats(workspaceId) {
   "use cache";
 
   cacheLife("minutes");
-  cacheTag("dashboard-stats", "tasks", "projects");
+  cacheTag(
+    "dashboard-stats",
+    "projects",
+    "tasks",
+    `workspace-${workspaceId}-stats`
+  );
 
-  const result = await query(`
-    SELECT
-      (SELECT COUNT(*) FROM projects)::INTEGER AS total_projects,
+  const result = await query(
+    `
+      SELECT
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM projects
+          WHERE workspace_id = $1
+        ) AS total_projects,
 
-      (SELECT COUNT(*)
-       FROM tasks
-       WHERE status = 'Completed'
-      )::INTEGER AS completed_tasks,
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM tasks t
+          JOIN projects p ON p.id = t.project_id
+          WHERE p.workspace_id = $1
+            AND t.status = 'Completed'
+        ) AS completed_tasks,
 
-      (SELECT COUNT(*)
-       FROM tasks
-       WHERE status = 'Pending'
-      )::INTEGER AS pending_tasks
-  `);
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM tasks t
+          JOIN projects p ON p.id = t.project_id
+          WHERE p.workspace_id = $1
+            AND t.status = 'Pending'
+        ) AS pending_tasks
+    `,
+    [workspaceId]
+  );
 
   return result.rows[0];
 }
-
 
 export async function getProjects({
   search = "",
@@ -232,6 +295,8 @@ export async function getProjects({
   page = 1,
   limit = 6,
 } = {}) {
+  const workspace = await requireWorkspace();
+
   const currentPage = Math.max(1, Number(page) || 1);
   const pageSize = Math.max(1, Number(limit) || 6);
   const offset = (currentPage - 1) * pageSize;
@@ -250,6 +315,7 @@ export async function getProjects({
           )::INTEGER AS completed_tasks
         FROM projects p
         LEFT JOIN tasks t ON t.project_id = p.id
+        WHERE p.workspace_id = $1
         GROUP BY p.id
       ),
       projects_with_status AS (
@@ -272,8 +338,8 @@ export async function getProjects({
         SELECT *
         FROM projects_with_status
         WHERE
-          ($1 = '' OR name ILIKE '%' || $1 || '%')
-          AND ($2 = '' OR status = $2)
+          ($2 = '' OR name ILIKE '%' || $2 || '%')
+          AND ($3 = '' OR status = $3)
       ),
       total_count AS (
         SELECT COUNT(*)::INTEGER AS total_projects
@@ -283,8 +349,8 @@ export async function getProjects({
         SELECT *
         FROM filtered_projects
         ORDER BY created_at DESC
-        LIMIT $3
-        OFFSET $4
+        LIMIT $4
+        OFFSET $5
       )
       SELECT
         paginated_projects.*,
@@ -293,7 +359,7 @@ export async function getProjects({
       LEFT JOIN paginated_projects ON TRUE
       ORDER BY paginated_projects.created_at DESC
     `,
-    [search.trim(), status, pageSize, offset]
+    [workspace.id, search.trim(), status, pageSize, offset]
   );
 
   const totalProjects = result.rows[0]?.total_projects ?? 0;
@@ -310,4 +376,3 @@ export async function getProjects({
     pageSize,
   };
 }
-

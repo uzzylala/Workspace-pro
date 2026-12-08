@@ -3,12 +3,13 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { query } from "@/lib/db";
+import { requireWorkspace } from "@/lib/auth/require-workspace";
+
 
 export async function createProject(previousState, formData) {
   const name = formData.get("name");
   const description = formData.get("description");
 
-  // Validate project name
   if (
     typeof name !== "string" ||
     !name.trim()
@@ -19,7 +20,6 @@ export async function createProject(previousState, formData) {
     };
   }
 
-  // Validate description type
   if (
     description !== null &&
     typeof description !== "string"
@@ -33,15 +33,22 @@ export async function createProject(previousState, formData) {
   let projectId;
 
   try {
+    const workspace = await requireWorkspace();
+
     const result = await query(
       `
-        INSERT INTO projects (name, description)
-        VALUES ($1, $2)
+        INSERT INTO projects (
+          name,
+          description,
+          workspace_id
+        )
+        VALUES ($1, $2, $3)
         RETURNING id
       `,
       [
         name.trim(),
         description?.trim() || null,
+        workspace.id,
       ]
     );
 
@@ -50,6 +57,8 @@ export async function createProject(previousState, formData) {
     updateTag("recent-projects");
     updateTag("projects");
     updateTag("dashboard-stats");
+    updateTag(`workspace-${workspace.id}-projects`);
+    updateTag(`workspace-${workspace.id}-stats`);
 
   } catch (error) {
     console.error("Create project error:", error);
@@ -62,6 +71,7 @@ export async function createProject(previousState, formData) {
 
   redirect(`/projects/${projectId}?toast=project-created`);
 }
+
 
 
 export async function updateProject(previousState, formData) {

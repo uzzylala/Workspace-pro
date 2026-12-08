@@ -8,30 +8,31 @@ export default function ProjectStatusFilter() {
 
   const status = searchParams.get("status") || "";
 
-  function handleStatusChange(value) {
-   const params = new URLSearchParams(searchParams.toString());
+ function handleStatusChange(value) {
+  const params = new URLSearchParams(searchParams.toString());
 
-const existingValue = params.get(name) || "";
+  params.delete("");
 
-if (name === "status" && value !== existingValue) {
-  params.delete("page");
-}
+  const existingValue = params.get("status") || "";
 
-if (value) {
-  params.set(name, value);
-} else {
-  params.delete(name);
-}
-
-    const queryString = params.toString();
-
-    const newUrl = queryString
-  ? `${pathname}?${queryString}`
-  : pathname;
-
-window.history.replaceState(null, "", newUrl);
+  if (value !== existingValue) {
+    params.delete("page");
   }
 
+  if (value) {
+    params.set("status", value);
+  } else {
+    params.delete("status");
+  }
+
+  const queryString = params.toString();
+
+  const newUrl = queryString
+    ? `${pathname}?${queryString}`
+    : pathname;
+
+  window.history.replaceState(null, "", newUrl);
+}
   return (
     <select
       value={status}
