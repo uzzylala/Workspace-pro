@@ -8,8 +8,16 @@ import ProjectSearch from "@/components/projects/project-search";
 import ProjectStatusFilter from "@/components/projects/project-status-filter";
 import ProjectResults from "@/components/projects/project-results";
 
-export default async function ProjectsPage({ searchParams }) {
- const params = await searchParams;
+export default function ProjectsPage({ searchParams }) {
+  return (
+    <Suspense fallback={<p className="p-6">Loading projects...</p>}>
+      <ProjectsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ProjectsContent({ searchParams }) {
+  const params = await searchParams;
 
   const search = params.search || "";
   const status = params.status || "";

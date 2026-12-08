@@ -1,9 +1,18 @@
+import { Suspense } from "react";
 import TaskModal from "@/components/projects/task-modal";
 import { getTaskById } from "@/lib/data";
 import { notFound } from "next/navigation";
 
-export default async function InterceptedTaskPage({ params }) {
-   const { projectId, taskId } = await params;
+export default function InterceptedTaskPage({ params }) {
+  return (
+    <Suspense fallback={null}>
+      <TaskContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TaskContent({ params }) {
+  const { projectId, taskId } = await params;
 
   const task = await getTaskById(taskId);
 
