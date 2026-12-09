@@ -1,0 +1,107 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+
+import { removeWorkspaceMember } from "@/app/actions/team-actions";
+
+export default function RemoveMemberButton({ member }) {
+  const router = useRouter();
+
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  function handleRemove() {
+    startTransition(async function () {
+      const formData = new FormData();
+      formData.set("userId", member.user_id);
+
+      const result = await removeWorkspaceMember(null, formData);
+
+      if (!result.success) {
+        setMessage(result.message);
+        return;
+      }
+
+      setShowConfirmation(false);
+      setMessage("");
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setMessage("");
+          setShowConfirmation(true);
+        }}
+        className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+      >
+        Delete
+      </button>
+
+      {showConfirmation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="remove-member-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <h2
+                  id="remove-member-title"
+                  className="text-lg font-semibold text-slate-900"
+                >
+                  Remove team member
+                </h2>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Are you sure you want to remove{" "}
+                  <span className="font-medium text-slate-800">
+                    {member.name}
+                  </span>{" "}
+                  from this workspace?
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              This person will lose access to this workspace.
+            </p>
+
+            {message && (
+              <p className="mt-3 text-sm text-red-600">
+                {message}
+              </p>
+            )}
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowConfirmation(false)}
+                disabled={isPending}
+                className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={isPending}
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isPending ? "Deleting..." : "Delete member"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

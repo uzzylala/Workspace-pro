@@ -29,6 +29,13 @@ export async function createInvitation(previousState, formData) {
   }
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+  
+  if (workspace.role === "admin" && role === "admin") {
+    return {
+      success: false,
+      message: "Only the workspace owner can invite admins.",
+    };
+  }
   const user = await getCurrentUser();
 
   if (!user) {
