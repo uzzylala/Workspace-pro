@@ -94,7 +94,7 @@ export async function createInvitation(previousState, formData) {
         )
         VALUES (
           $1, $2, $3, $4, $5,
-          NOW() + INTERVAL '3 days'
+          NOW() + INTERVAL '5 days'
         )
         RETURNING id, email, role, token, expires_at
       `,

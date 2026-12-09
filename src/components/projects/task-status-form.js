@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 
-import { useToast } from "@/components/ui/toast-provider";
+import { useToast } from "@/components/providers/toast-provider";
 import { updateTaskStatus } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
 const initialState = {

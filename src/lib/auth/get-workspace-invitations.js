@@ -1,8 +1,28 @@
 import { query } from "@/lib/db";
 import { requireWorkspaceRole } from "./require-workspace-role";
 
-export async function getWorkspaceInvitations() {
+export async function getWorkspaceInvitations(page = 1) {
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+
+  const countResult = await query(
+    `
+      SELECT COUNT(*) AS total
+      FROM workspace_invitations
+      WHERE workspace_id = $1
+    `,
+    [workspace.id]
+  );
+
+  const totalInvitations = Number(countResult.rows[0].total);
+  const limit = 10;
+  const totalPages = Math.ceil(totalInvitations / limit);
+
+  const currentPage = Math.min(
+    Math.max(Number.isInteger(page) ? page : 1, 1),
+    Math.max(totalPages, 1)
+  );
+
+  const offset = (currentPage - 1) * limit;
 
   const result = await query(
     `
@@ -14,17 +34,19 @@ export async function getWorkspaceInvitations() {
         wi.accepted_at,
         wi.revoked_at,
         wi.created_at,
-        u.email AS invited_by_email
+        inviter.role AS invited_by_role
       FROM workspace_invitations wi
-      JOIN neon_auth."user" u
-        ON u.id = wi.invited_by
+      JOIN workspace_members inviter
+        ON inviter.user_id = wi.invited_by
+        AND inviter.workspace_id = wi.workspace_id
       WHERE wi.workspace_id = $1
-      ORDER BY wi.created_at DESC
+      ORDER BY wi.created_at DESC, wi.id DESC
+      LIMIT $2 OFFSET $3
     `,
-    [workspace.id]
+    [workspace.id, limit, offset]
   );
 
-  return result.rows.map((invitation) => {
+  const invitations = result.rows.map((invitation) => {
     let status = "Pending";
 
     if (invitation.accepted_at) {
@@ -38,6 +60,17 @@ export async function getWorkspaceInvitations() {
     return {
       ...invitation,
       status,
+      invited_by_label:
+        invitation.invited_by_role === "owner"
+          ? "Owner"
+          : "Admin",
     };
   });
+
+  return {
+    invitations,
+    currentPage,
+    totalPages,
+    totalInvitations,
+  };
 }

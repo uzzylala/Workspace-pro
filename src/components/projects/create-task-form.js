@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { useToast } from "@/components/ui/toast-provider";
+import { useToast } from "@/components/providers/toast-provider";
 import { createTask } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
 
 const initialState = {
