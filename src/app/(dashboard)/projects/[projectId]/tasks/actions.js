@@ -6,6 +6,7 @@ import { updateTag } from "next/cache";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { requireWorkspace } from "@/lib/auth/require-workspace";
+import { createActivity } from "@/lib/activity/create-activity";
 
 
 export async function createTask(previousState, formData) {
@@ -70,7 +71,7 @@ const user = await getCurrentUser();
       };
     }
 
-    await query(
+    const taskResult = await query(
   `
     INSERT INTO tasks (
       project_id,
@@ -80,6 +81,7 @@ const user = await getCurrentUser();
       created_by
     )
     VALUES ($1, $2, $3, $4, $5)
+    RETURNING id
   `,
   [
     projectId,
@@ -89,6 +91,23 @@ const user = await getCurrentUser();
     user.id,
   ]
 );
+
+try {
+  await createActivity({
+    workspaceId: workspace.id,
+    actorId: user.id,
+    activityType: "task.created",
+    entityType: "task",
+    entityId: String(taskResult.rows[0].id),
+    description: `Created task "${title.trim()}"`,
+    metadata: {
+      projectId,
+      priority,
+    },
+  });
+} catch (error) {
+  console.error("Task activity logging error:", error);
+}
 
     updateTag("tasks");
     updateTag(`project-${projectId}`);
@@ -225,6 +244,7 @@ export async function updateTask(previousState, formData) {
   }
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+  const user = await getCurrentUser();
 
   try {
     const result = await query(
@@ -257,6 +277,23 @@ export async function updateTask(previousState, formData) {
         message: "Task not found.",
       };
     }
+
+    try {
+  await createActivity({
+    workspaceId: workspace.id,
+    actorId: user.id,
+    activityType: "task.updated",
+    entityType: "task",
+    entityId: taskId,
+    description: `Updated task "${title.trim()}"`,
+    metadata: {
+      projectId,
+      priority,
+    },
+  });
+} catch (error) {
+  console.error("Task activity logging error:", error);
+}
 
     updateTag("tasks");
     updateTag(`task-${taskId}`);
@@ -295,6 +332,7 @@ export async function deleteTask(previousState, formData) {
   }
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+  const user = await getCurrentUser();
 
   try {
     const result = await query(
@@ -305,7 +343,7 @@ export async function deleteTask(previousState, formData) {
           AND t.project_id = $2
           AND p.id = t.project_id
           AND p.workspace_id = $3
-        RETURNING t.id
+        RETURNING t.id, t.title
       `,
       [taskId, projectId, workspace.id]
     );
@@ -316,6 +354,22 @@ export async function deleteTask(previousState, formData) {
         message: "Task not found.",
       };
     }
+
+    try {
+  await createActivity({
+    workspaceId: workspace.id,
+    actorId: user.id,
+    activityType: "task.deleted",
+    entityType: "task",
+    entityId: String(result.rows[0].id),
+    description: `Deleted task "${result.rows[0].title}"`,
+    metadata: {
+      projectId,
+    },
+  });
+} catch (error) {
+  console.error("Task activity logging error:", error);
+}
 
     updateTag("tasks");
     updateTag(`task-${taskId}`);

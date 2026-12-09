@@ -1,16 +1,34 @@
 import { query } from "@/lib/db";
 import { requireWorkspaceRole } from "./require-workspace-role";
 
-export async function getWorkspaceMembers(page = 1) {
+export async function getWorkspaceMembers(
+  page = 1,
+  search = "",
+  role = "all"
+) {
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+
+  const searchTerm = search.trim();
+
+  const validRoles = ["all", "owner", "admin", "member"];
+
+  const roleFilter = validRoles.includes(role) ? role : "all";
 
   const countResult = await query(
     `
       SELECT COUNT(*) AS total
-      FROM workspace_members
-      WHERE workspace_id = $1
+      FROM workspace_members wm
+      JOIN neon_auth."user" u
+        ON u.id = wm.user_id
+      WHERE wm.workspace_id = $1
+        AND (
+          $2 = ''
+          OR u.name ILIKE '%' || $2 || '%'
+          OR u.email ILIKE '%' || $2 || '%'
+        )
+        AND ($3 = 'all' OR wm.role = $3)
     `,
-    [workspace.id]
+    [workspace.id, searchTerm, roleFilter]
   );
 
   const totalMembers = Number(countResult.rows[0].total);
@@ -37,6 +55,12 @@ export async function getWorkspaceMembers(page = 1) {
       JOIN neon_auth."user" u
         ON u.id = wm.user_id
       WHERE wm.workspace_id = $1
+        AND (
+          $2 = ''
+          OR u.name ILIKE '%' || $2 || '%'
+          OR u.email ILIKE '%' || $2 || '%'
+        )
+        AND ($3 = 'all' OR wm.role = $3)
       ORDER BY
         CASE wm.role
           WHEN 'owner' THEN 1
@@ -44,16 +68,18 @@ export async function getWorkspaceMembers(page = 1) {
           WHEN 'member' THEN 3
         END,
         wm.joined_at ASC
-      LIMIT $2 OFFSET $3
+      LIMIT $4 OFFSET $5
     `,
-    [workspace.id, limit, offset]
+    [workspace.id, searchTerm, roleFilter, limit, offset]
   );
 
   return {
-  members: result.rows,
-  currentPage,
-  totalPages,
-  totalMembers,
-  currentUserRole: workspace.role,
-};
+    members: result.rows,
+    currentPage,
+    totalPages,
+    totalMembers,
+    currentUserRole: workspace.role,
+    searchTerm,
+    roleFilter,
+  };
 }
