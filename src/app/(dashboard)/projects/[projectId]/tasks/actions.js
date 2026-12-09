@@ -7,6 +7,7 @@ import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { requireWorkspace } from "@/lib/auth/require-workspace";
 import { createActivity } from "@/lib/activity/create-activity";
+import { createNotification } from "@/lib/notifications/create-notification";
 
 
 export async function createTask(previousState, formData) {
@@ -477,6 +478,7 @@ export async function assignTask(previousState, formData) {
   }
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+const user = await getCurrentUser();
 
   try {
     const result = await query(
@@ -495,7 +497,7 @@ export async function assignTask(previousState, formData) {
               AND wm.user_id = $1
               AND wm.role IN ('admin', 'member')
           )
-        RETURNING t.id
+        RETURNING t.id, t.title
       `,
       [assigneeId, taskId, projectId, workspace.id]
     );
@@ -506,6 +508,24 @@ export async function assignTask(previousState, formData) {
         message: "Task or eligible workspace member not found.",
       };
     }
+
+    if (assigneeId !== user.id) {
+  try {
+    await createNotification({
+      userId: assigneeId,
+      workspaceId: workspace.id,
+      actorId: user.id,
+      notificationType: "task.assigned",
+      title: "Task assigned to you",
+      message: `You have been assigned the task "${result.rows[0].title}".`,
+      entityType: "task",
+      entityId: String(result.rows[0].id),
+      link: `/projects/${projectId}/tasks/${taskId}`,
+    });
+  } catch (error) {
+    console.error("Task assignment notification error:", error);
+  }
+}
 
     updateTag("tasks");
     updateTag(`task-${taskId}`);
