@@ -5,6 +5,7 @@ import { query, withTransaction } from "@/lib/db";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { generateInvitationToken } from "@/lib/invitations";
+import { createActivity } from "@/lib/activity/create-activity";
 
 
 export async function createInvitation(previousState, formData) {
@@ -175,6 +176,23 @@ export async function createInvitation(previousState, formData) {
         [invitation.id]
       );
 
+      try {
+  await createActivity({
+    workspaceId: workspace.id,
+    actorId: user.id,
+    activityType: "invitation.created",
+    entityType: "invitation",
+    entityId: String(invitation.id),
+    description: `Invited ${normalizedEmail} as ${role}`,
+    metadata: {
+      email: normalizedEmail,
+      role,
+    },
+  });
+} catch (error) {
+  console.error("Invitation activity logging error:", error);
+}
+
       return {
         success: false,
         message: "Invitation email could not be sent. Please try again.",
@@ -209,6 +227,7 @@ export async function revokeInvitation(previousState, formData) {
   }
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
+  const user = await getCurrentUser();
 
   try {
     const result = await query(
@@ -220,7 +239,7 @@ export async function revokeInvitation(previousState, formData) {
           AND accepted_at IS NULL
           AND revoked_at IS NULL
           AND expires_at > NOW()
-        RETURNING id
+        RETURNING id, email, role
       `,
       [invitationId, workspace.id]
     );
@@ -231,6 +250,23 @@ export async function revokeInvitation(previousState, formData) {
         message: "Invitation not found or is no longer active.",
       };
     }
+
+    try {
+  await createActivity({
+    workspaceId: workspace.id,
+    actorId: user.id,
+    activityType: "invitation.revoked",
+    entityType: "invitation",
+    entityId: String(result.rows[0].id),
+    description: `Revoked invitation for ${result.rows[0].email}`,
+    metadata: {
+      email: result.rows[0].email,
+      role: result.rows[0].role,
+    },
+  });
+} catch (error) {
+  console.error("Invitation activity logging error:", error);
+}
 
     return {
       success: true,
@@ -372,6 +408,34 @@ export async function acceptInvitation(token, previousState, formData) {
         `,
         [invitation.id]
       );
+
+      // Record the invitation acceptance.
+await client.query(
+  `
+    INSERT INTO workspace_activity (
+      workspace_id,
+      actor_id,
+      activity_type,
+      entity_type,
+      entity_id,
+      description,
+      metadata
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+  `,
+  [
+    invitation.workspace_id,
+    user.id,
+    "invitation.accepted",
+    "invitation",
+    String(invitation.id),
+    `Joined the workspace as ${invitation.role}`,
+    JSON.stringify({
+      email: invitation.email,
+      role: invitation.role,
+    }),
+  ]
+);
 
       return {
         success: true,

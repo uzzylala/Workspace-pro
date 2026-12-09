@@ -150,6 +150,60 @@ export async function updateTaskStatus(previousState, formData) {
   const user = await getCurrentUser();
 
   if (!user) {
+  return { success: false, message: "You must be signed in." };
+}
+
+const taskResult = await query(
+  `
+    SELECT t.status
+    FROM tasks t
+    JOIN projects p ON p.id = t.project_id
+    WHERE t.id = $1
+      AND t.project_id = $2
+      AND p.workspace_id = $3
+      AND (
+        $4 IN ('owner', 'admin')
+        OR (
+          $4 = 'member'
+          AND t.assigned_to = $5
+        )
+      )
+    LIMIT 1
+  `,
+  [taskId, projectId, workspace.id, workspace.role, user.id]
+);
+
+if (taskResult.rows.length === 0) {
+  return {
+    success: false,
+    message: "Task not found or you do not have permission to update it.",
+  };
+}
+
+const previousStatus = taskResult.rows[0].status;
+
+if (previousStatus !== status) {
+  try {
+    await createActivity({
+      workspaceId: workspace.id,
+      actorId: user.id,
+      activityType: "task.status_updated",
+      entityType: "task",
+      entityId: taskId,
+      description: `Changed task status from ${previousStatus} to ${status}`,
+      metadata: {
+        projectId,
+        previousStatus,
+        newStatus: status,
+      },
+    });
+  } catch (error) {
+    console.error("Task status activity logging error:", error);
+  }
+}
+
+
+  if (!user) {
     return { success: false, message: "You must be signed in." };
   }
 
