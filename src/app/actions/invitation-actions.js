@@ -1,9 +1,11 @@
 "use server";
 
+import { sendEmail } from "@/lib/email";
 import { query } from "@/lib/db";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { generateInvitationToken } from "@/lib/invitations";
+
 
 export async function createInvitation(previousState, formData) {
   const email = formData.get("email");
@@ -33,6 +35,15 @@ export async function createInvitation(previousState, formData) {
     return {
       success: false,
       message: "You must be signed in.",
+    };
+  }
+
+  const appUrl = process.env.APP_URL;
+
+  if (!appUrl) {
+    return {
+      success: false,
+      message: "Application URL is not configured.",
     };
   }
 
@@ -96,15 +107,76 @@ export async function createInvitation(previousState, formData) {
           $1, $2, $3, $4, $5,
           NOW() + INTERVAL '5 days'
         )
-        RETURNING id, email, role, token, expires_at
+        RETURNING id, email, role, expires_at
       `,
       [workspace.id, normalizedEmail, role, token, user.id]
     );
 
+    const invitation = result.rows[0];
+
+    const invitationUrl =
+      `${appUrl.replace(/\/$/, "")}/invitations/${token}`;
+
+    try {
+      await sendEmail({
+        to: normalizedEmail,
+        subject: "You're invited to join a workspace on WorkSpace Pro",
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+            <h2>You're invited to WorkSpace Pro!</h2>
+
+            <p>
+              You have been invited to join a workspace as a
+              <strong>${role}</strong>.
+            </p>
+
+            <p>
+              Click the button below to view and accept your invitation.
+            </p>
+
+            <p style="margin: 30px 0;">
+              <a
+                href="${invitationUrl}"
+                style="background: #2563eb; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px;"
+              >
+                Accept Invitation
+              </a>
+            </p>
+
+            <p>This invitation expires in 5 days.</p>
+
+            <p>
+              If you weren't expecting this invitation, you can ignore
+              this email.
+            </p>
+
+            <p>WorkSpace Pro</p>
+          </div>
+        `,
+      });
+    } catch (emailError) {
+      console.error("Invitation email error:", emailError);
+
+      await query(
+        `
+          UPDATE workspace_invitations
+          SET revoked_at = NOW()
+          WHERE id = $1
+            AND accepted_at IS NULL
+            AND revoked_at IS NULL
+        `,
+        [invitation.id]
+      );
+
+      return {
+        success: false,
+        message: "Invitation email could not be sent. Please try again.",
+      };
+    }
+
     return {
       success: true,
-      message: "Invitation created successfully!",
-      invitation: result.rows[0],
+      message: "Invitation created and email sent successfully!",
     };
   } catch (error) {
     console.error("Create invitation error:", error);
