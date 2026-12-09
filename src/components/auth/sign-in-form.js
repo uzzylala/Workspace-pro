@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth/client";
 
-export default function SignInForm() {
+export default function SignInForm({ returnTo = "/dashboard" }) {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -33,8 +33,8 @@ export default function SignInForm() {
         throw new Error(error.message);
       }
 
-      router.replace("/dashboard");
-      router.refresh();
+      router.replace(returnTo);
+router.refresh();
     } catch (error) {
       setError(error.message || "Unable to sign in. Please try again.");
     } finally {

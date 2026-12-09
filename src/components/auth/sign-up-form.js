@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
 
-export default function SignUpForm() {
+export default function SignUpForm({ returnTo = "/dashboard" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -97,11 +97,11 @@ export default function SignUpForm() {
         </p>
 
         <Link
-          href="/auth/sign-in"
-          className="mt-6 inline-block w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
-        >
-          Continue to sign in
-        </Link>
+  href={`/auth/sign-in?returnTo=${encodeURIComponent(returnTo)}`}
+  className="mt-6 inline-block w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+>
+  Continue to sign in
+</Link>
       </div>
     );
   }

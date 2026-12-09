@@ -1,7 +1,7 @@
 "use server";
 
 import { sendEmail } from "@/lib/email";
-import { query } from "@/lib/db";
+import { query, withTransaction } from "@/lib/db";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { generateInvitationToken } from "@/lib/invitations";
@@ -235,6 +235,157 @@ export async function revokeInvitation(previousState, formData) {
     return {
       success: false,
       message: "Something went wrong while revoking the invitation.",
+    };
+  }
+}
+
+export async function acceptInvitation(token, previousState, formData) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return {
+      success: false,
+      message: "You must sign in before accepting this invitation.",
+    };
+  }
+
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    return {
+      success: false,
+      message: "This invitation link is invalid.",
+    };
+  }
+
+  if (!user.email) {
+    return {
+      success: false,
+      message: "Your account email could not be verified.",
+    };
+  }
+
+  try {
+    const result = await withTransaction(async (client) => {
+      // Find and lock the invitation so it cannot be accepted twice.
+      const invitationResult = await client.query(
+        `
+          SELECT
+            id,
+            workspace_id,
+            email,
+            role,
+            expires_at,
+            accepted_at,
+            revoked_at
+          FROM workspace_invitations
+          WHERE token = $1
+          FOR UPDATE
+        `,
+        [token]
+      );
+
+      if (invitationResult.rows.length === 0) {
+        return {
+          success: false,
+          message: "This invitation could not be found.",
+        };
+      }
+
+      const invitation = invitationResult.rows[0];
+
+      if (invitation.accepted_at) {
+        return {
+          success: false,
+          message: "This invitation has already been accepted.",
+        };
+      }
+
+      if (invitation.revoked_at) {
+        return {
+          success: false,
+          message: "This invitation has been revoked.",
+        };
+      }
+
+      if (new Date(invitation.expires_at) <= new Date()) {
+        return {
+          success: false,
+          message: "This invitation has expired.",
+        };
+      }
+
+      // Verify that the signed-in account matches the invited email.
+      const userEmail = user.email.trim().toLowerCase();
+      const invitedEmail = invitation.email.trim().toLowerCase();
+
+      if (userEmail !== invitedEmail) {
+        return {
+          success: false,
+          message: `This invitation was sent to ${invitation.email}. Sign in with that email address.`,
+        };
+      }
+
+      // Prevent adding the same user to the workspace twice.
+      const membershipResult = await client.query(
+        `
+          SELECT 1
+          FROM workspace_members
+          WHERE workspace_id = $1
+            AND user_id = $2
+          LIMIT 1
+        `,
+        [invitation.workspace_id, user.id]
+      );
+
+      if (membershipResult.rows.length > 0) {
+        return {
+          success: false,
+          message: "You are already a member of this workspace.",
+        };
+      }
+
+      // Add the invited user with the role selected by the inviter.
+      await client.query(
+        `
+          INSERT INTO workspace_members (
+            workspace_id,
+            user_id,
+            role
+          )
+          VALUES ($1, $2, $3)
+        `,
+        [invitation.workspace_id, user.id, invitation.role]
+      );
+
+      // Mark the invitation as accepted.
+      await client.query(
+        `
+          UPDATE workspace_invitations
+          SET accepted_at = NOW()
+          WHERE id = $1
+        `,
+        [invitation.id]
+      );
+
+      return {
+        success: true,
+        message: "Invitation accepted successfully!",
+      };
+    });
+
+    return result;
+  } catch (error) {
+    if (error.code === "23505") {
+      return {
+        success: false,
+        message: "You are already a member of this workspace.",
+      };
+    }
+
+    console.error("Accept invitation error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while accepting this invitation.",
     };
   }
 }

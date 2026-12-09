@@ -5,26 +5,37 @@ import { redirect } from "next/navigation";
 import SignInForm from "@/components/auth/sign-in-form";
 import { auth } from "@/lib/auth/server";
 
-export default function SignInPage() {
+export default function SignInPage({ searchParams }) {
   return (
     <Suspense fallback={null}>
-      <SignInContent />
+      <SignInContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SignInContent() {
+async function SignInContent({ searchParams }) {
   await connection();
+
+  const params = await searchParams;
+
+  const requestedReturnTo = params?.returnTo;
+
+  const returnTo =
+    typeof requestedReturnTo === "string" &&
+    requestedReturnTo.startsWith("/invitations/") &&
+    !requestedReturnTo.startsWith("//")
+      ? requestedReturnTo
+      : "/dashboard";
 
   const { data: session } = await auth.getSession();
 
   if (session?.user) {
-    redirect("/dashboard");
+    redirect(returnTo);
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <SignInForm />
+      <SignInForm returnTo={returnTo} />
     </main>
   );
 }

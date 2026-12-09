@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import {
   FolderKanban,
   CheckCircle2,
@@ -12,6 +13,7 @@ import RecentProjectsSkeleton from "@/components/dashboard/recent-projects-skele
 import { getDashboardStats } from "@/lib/data";
 
 export default async function DashboardPage() {
+  await connection();
    const stats = await getDashboardStats();
 
   const statistics = [
