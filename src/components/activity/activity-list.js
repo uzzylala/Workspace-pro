@@ -8,12 +8,17 @@ import { formatRelativeTime } from "@/lib/activity/format-relative-time";
 export default function ActivityList({
   initialActivities,
   initialHasMore,
+  compact = false,
 }) {
   const [activities, setActivities] = useState(initialActivities);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  const displayedActivities = compact
+    ? activities.slice(0, 5)
+    : activities;
 
   function handleLoadMore() {
     setError("");
@@ -40,8 +45,8 @@ export default function ActivityList({
 
   return (
     <>
-      {activities.length === 0 ? (
-        <div className="flex min-h-60 flex-col items-center justify-center text-center">
+      {displayedActivities.length === 0 ? (
+        <div className="flex min-h-40 flex-col items-center justify-center text-center">
           <p className="font-medium text-slate-700">
             No activity yet
           </p>
@@ -52,12 +57,14 @@ export default function ActivityList({
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
-          {activities.map((activity) => (
+          {displayedActivities.map((activity) => (
             <div
               key={activity.id}
-              className="flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between"
+              className={`flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between ${
+                compact ? "sm:gap-3" : ""
+              }`}
             >
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-slate-900">
                   {activity.description}
                 </p>
@@ -81,13 +88,13 @@ export default function ActivityList({
         </div>
       )}
 
-      {error && (
+      {error && !compact && (
         <p className="mt-4 text-sm text-red-600" role="alert">
           {error}
         </p>
       )}
 
-      {hasMore && (
+      {!compact && hasMore && (
         <div className="mt-6 flex justify-center">
           <button
             type="button"

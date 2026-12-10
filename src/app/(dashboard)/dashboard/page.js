@@ -7,14 +7,28 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import DashboardGreeting from "@/components/dashboard/dashboard-greeting";
+
 import { Suspense } from "react";
 import RecentProjects from "@/components/dashboard/recent-projects";
 import RecentProjectsSkeleton from "@/components/dashboard/recent-projects-skeleton";
 import { getDashboardStats } from "@/lib/data";
+import { getCurrentUser } from "@/lib/auth/get-current-user";
+
+import Link from "next/link";
+
+import { requireWorkspace } from "@/lib/auth/require-workspace";
+import { getWorkspaceActivities } from "@/lib/activity/get-workspace-activities";
+import ActivityList from "@/components/activity/activity-list";
 
 export default async function DashboardPage() {
   await connection();
-   const stats = await getDashboardStats();
+  const user = await getCurrentUser();
+
+  const workspace = await requireWorkspace();
+
+  const { activities } = await getWorkspaceActivities(workspace.id, 1, 5);
+  const stats = await getDashboardStats();
 
   const statistics = [
     {
@@ -50,19 +64,7 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       {/* Page heading */}
-      <div>
-        <p className="text-sm text-slate-500">
-          Friday, December 4, 2026
-        </p>
-
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back!
-        </h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Here's what's happening in your workspace today.
-        </p>
-      </div>
+      <DashboardGreeting name={user?.name?.trim().split(/\s+/)[0] || "there"} />
 
       {/* Statistics */}
       <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -88,9 +90,7 @@ export default async function DashboardPage() {
                 {stat.value}
               </h2>
 
-              <p className="mt-2 text-xs text-slate-500">
-                {stat.description}
-              </p>
+              <p className="mt-2 text-xs text-slate-500">{stat.description}</p>
             </div>
           );
         })}
@@ -101,27 +101,33 @@ export default async function DashboardPage() {
         <Suspense fallback={<RecentProjectsSkeleton />}>
           <RecentProjects />
         </Suspense>
-        
+
         {/* This is the recent activity component */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="font-semibold text-slate-900">
-            Recent Activity
-          </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Latest workspace updates.
-          </p>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-semibold text-slate-900">Recent Activity</h2>
 
-          <div className="mt-8 flex min-h-40 flex-col items-center justify-center text-center">
-            <Clock3 size={28} className="text-slate-300" />
+              <p className="mt-1 text-sm text-slate-500">
+                Latest workspace updates.
+              </p>
+            </div>
 
-            <p className="mt-3 text-sm font-medium text-slate-700">
-              No recent activity
-            </p>
+            <Link
+              href="/activity"
+              className="text-sm font-medium text-indigo-600 transition hover:text-indigo-700"
+            >
+              View all
+            </Link>
+          </div>
 
-            <p className="mt-1 text-xs text-slate-400">
-              Activity will appear here.
-            </p>
+          <div className="mt-4">
+            <ActivityList
+              initialActivities={activities}
+              initialHasMore={false}
+              compact
+            />
           </div>
         </div>
       </section>

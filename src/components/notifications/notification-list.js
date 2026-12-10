@@ -88,58 +88,48 @@ export default function NotificationList({
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {notifications.map((notification) => (
-              <div
-                key={notification.id}
-                className={`flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between ${
-                  notification.read_at ? "" : "bg-slate-50/70"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {!notification.read_at && (
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
-                  )}
+  {notifications.map((notification) => (
+    <button
+      key={notification.id}
+      type="button"
+      onClick={() => handleNotificationClick(notification)}
+      disabled={!notification.link || isPending}
+      className={`flex w-full flex-col gap-3 py-5 text-left transition hover:bg-slate-50 disabled:cursor-default sm:flex-row sm:items-center sm:justify-between ${
+        notification.read_at ? "" : "bg-slate-50/70"
+      }`}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        {!notification.read_at && (
+          <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+        )}
 
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {notification.title}
-                    </p>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-slate-900">
+            {notification.title}
+          </p>
 
-                    <p className="mt-1 text-sm text-slate-600">
-                      {notification.message}
-                    </p>
+          <p className="mt-1 text-sm text-slate-600">
+            {notification.message}
+          </p>
 
-                    {notification.actor_name && (
-                      <p className="mt-2 text-xs text-slate-500">
-                        By {notification.actor_name}
-                      </p>
-                    )}
-                  </div>
-                </div>
+          {notification.actor_name && (
+            <p className="mt-2 text-xs text-slate-500">
+              By {notification.actor_name}
+            </p>
+          )}
+        </div>
+      </div>
 
-                <div className="flex shrink-0 items-center gap-3">
-                  <time
-                    dateTime={new Date(notification.created_at).toISOString()}
-                    className="text-xs text-slate-400"
-                    suppressHydrationWarning
-                  >
-                    {formatRelativeTime(notification.created_at)}
-                  </time>
-
-                  {notification.link && (
-                    <button
-                      type="button"
-                      onClick={() => handleNotificationClick(notification)}
-                      disabled={isPending}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      View
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+      <time
+        dateTime={new Date(notification.created_at).toISOString()}
+        className="shrink-0 text-xs text-slate-400"
+        suppressHydrationWarning
+      >
+        {formatRelativeTime(notification.created_at)}
+      </time>
+    </button>
+  ))}
+</div>
         )}
 
         {error && (

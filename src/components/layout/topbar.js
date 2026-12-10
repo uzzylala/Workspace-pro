@@ -2,18 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Bell,
-  Search,
-  HelpCircle,
-  Menu,
-  X,
-  Layers,
-  LogOut,
-} from "lucide-react";
 
+
+import NotificationBell from "@/components/notifications/notification-bell";
 import { authClient } from "@/lib/auth/client";
 import NavLinks from "./nav-links";
+import { HelpCircle, LogOut, Menu, Search } from "lucide-react";
 
 export default function Topbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -21,26 +15,26 @@ export default function Topbar() {
   const router = useRouter();
 
   useEffect(() => {
-  setIsLoggingOut(false);
-}, []);
-
-async function handleLogout() {
-  try {
-    setIsLoggingOut(true);
-
-    const { error } = await authClient.signOut();
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    router.replace("/auth/sign-in");
-    router.refresh();
-  } catch (error) {
-    console.error("Logout error:", error);
     setIsLoggingOut(false);
+  }, []);
+
+  async function handleLogout() {
+    try {
+      setIsLoggingOut(true);
+
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      router.replace("/auth/sign-in");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+      setIsLoggingOut(false);
+    }
   }
-}
 
   return (
     <>
@@ -81,26 +75,19 @@ async function handleLogout() {
             <HelpCircle size={20} />
           </button>
 
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative text-slate-500 transition hover:text-slate-900"
-          >
-            <Bell size={20} />
-            <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" />
-          </button>
+          <NotificationBell />
 
           <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
           <button
-  type="button"
-  onClick={handleLogout}
-  disabled={isLoggingOut}
-  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-red-600 disabled:opacity-60"
->
-  <LogOut size={17} />
-  <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
-</button>
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-red-600 disabled:opacity-60"
+          >
+            <LogOut size={17} />
+            <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
+          </button>
         </div>
       </header>
 
@@ -150,9 +137,7 @@ async function handleLogout() {
                   <p className="text-sm font-semibold text-slate-900">
                     Acme Studio
                   </p>
-                  <p className="text-xs text-slate-500">
-                    Free workspace
-                  </p>
+                  <p className="text-xs text-slate-500">Free workspace</p>
                 </div>
               </div>
             </div>
@@ -175,24 +160,22 @@ async function handleLogout() {
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
                   U
                 </div>
-
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
                     Workspace User
                   </p>
-                  <p className="text-xs text-slate-500">
-                    user@example.com
-                  </p>
-                </div>.
+                  <p className="text-xs text-slate-500">user@example.com</p>
+                </div>
+                .
                 <button
-  type="button"
-  onClick={handleLogout}
-  disabled={isLoggingOut}
-  className="mt-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
->
-  <LogOut size={17} />
-  {isLoggingOut ? "Signing out..." : "Sign out"}
-</button>
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="mt-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                >
+                  <LogOut size={17} />
+                  {isLoggingOut ? "Signing out..." : "Sign out"}
+                </button>
               </div>
             </div>
           </aside>
