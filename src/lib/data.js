@@ -229,6 +229,7 @@ async function getCachedTaskById(taskId, workspaceId) {
         t.description,
         t.priority,
         t.status,
+        t.assigned_to,
         t.created_at
       FROM tasks t
       JOIN projects p ON p.id = t.project_id

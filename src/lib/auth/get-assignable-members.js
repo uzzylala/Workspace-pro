@@ -8,6 +8,7 @@ export async function getAssignableMembers() {
     `
       SELECT
         u.id,
+        u.name,
         u.email,
         wm.role
       FROM workspace_members wm
@@ -15,7 +16,7 @@ export async function getAssignableMembers() {
         ON u.id = wm.user_id
       WHERE wm.workspace_id = $1
         AND wm.role IN ('admin', 'member')
-      ORDER BY u.email ASC
+      ORDER BY u.name ASC
     `,
     [workspace.id]
   );

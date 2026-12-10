@@ -102,7 +102,7 @@ export default async function DashboardPage() {
           <RecentProjects />
         </Suspense>
         
-
+        {/* This is the recent activity component */}
         <div className="rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="font-semibold text-slate-900">
             Recent Activity

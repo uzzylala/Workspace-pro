@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { getProjects } from "@/lib/data";
+import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 
 import CreateProjectButton from "@/components/projects/create-project-button";
 import ProjectSearch from "@/components/projects/project-search";
@@ -17,6 +18,14 @@ export default function ProjectsPage({ searchParams }) {
 
 async function ProjectsContent({ searchParams }) {
   const params = await searchParams;
+
+  const workspace = await requireWorkspaceRole([
+    "owner",
+    "admin",
+    "member",
+  ]);
+
+  const canManageProjects = ["owner", "admin"].includes(workspace.role);
 
   const search = params.search || "";
   const status = params.status || "";
@@ -43,7 +52,7 @@ async function ProjectsContent({ searchParams }) {
             </p>
           </div>
 
-          <CreateProjectButton />
+          {canManageProjects && <CreateProjectButton />}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">

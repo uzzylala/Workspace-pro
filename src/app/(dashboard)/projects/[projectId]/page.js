@@ -9,8 +9,13 @@ import {
   FolderKanban,
 } from "lucide-react";
 
+import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import CreateTaskForm from "@/components/projects/create-task-form";
-import { getProjectById, getTasksByProjectId, getFilteredTasks } from "@/lib/data";
+import {
+  getProjectById,
+  getTasksByProjectId,
+  getFilteredTasks,
+} from "@/lib/data";
 import EditProjectButton from "@/components/projects/edit-project-button";
 import DeleteProjectButton from "@/components/projects/delete-project-button";
 import TaskSearch from "@/components/projects/task-search";
@@ -30,30 +35,39 @@ async function ProjectContent({ params, searchParams }) {
   const { projectId } = await params;
   const queryParams = await searchParams;
 
-  const project = await getProjectById(projectId);
+  const workspace = await requireWorkspaceRole([
+    "owner",
+    "admin",
+    "member",
+  ]);
 
-  const resolvedSearchParams = await searchParams;
-const search = resolvedSearchParams.search || "";
-const status = resolvedSearchParams.status || "";
-const priority = resolvedSearchParams.priority || "";
-const page = resolvedSearchParams.page || "1";
+  const canManageProjects = ["owner", "admin"].includes(
+    workspace.role
+  );
+
+  const search = queryParams.search || "";
+  const status = queryParams.status || "";
+  const priority = queryParams.priority || "";
+  const page = queryParams.page || "1";
+
+  const project = await getProjectById(projectId);
 
   if (!project) {
     notFound();
   }
 
-const [tasks, filteredData] = await Promise.all([
-  getTasksByProjectId(projectId),
-  getFilteredTasks({
-    projectId,
-    search,
-    status,
-    priority,
-    page,
-    limit: 6,
-  }),
-]);
-  
+  const [tasks, filteredData] = await Promise.all([
+    getTasksByProjectId(projectId),
+    getFilteredTasks({
+      projectId,
+      search,
+      status,
+      priority,
+      page,
+      limit: 6,
+    }),
+  ]);
+
   // Calculate task statistics
   const completedTasks = tasks.filter(
     (task) => task.status === "Completed"
@@ -103,17 +117,21 @@ const [tasks, filteredData] = await Promise.all([
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-  <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
-    {totalTasks === 0
-      ? "Not Started"
-      : completedTasks === totalTasks
-        ? "Completed"
-        : "In Progress"}
-  </span>
+          <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
+            {totalTasks === 0
+              ? "Not Started"
+              : completedTasks === totalTasks
+                ? "Completed"
+                : "In Progress"}
+          </span>
 
-  <EditProjectButton projectId={projectId} />
-   <DeleteProjectButton projectId={project.id} />
-</div>
+          {canManageProjects && (
+            <>
+              <EditProjectButton projectId={projectId} />
+              <DeleteProjectButton projectId={project.id} />
+            </>
+          )}
+        </div>
       </div>
 
       {/* Project statistics */}
@@ -191,34 +209,34 @@ const [tasks, filteredData] = await Promise.all([
         </div>
 
         {/* Project tasks */}
-<div className="mt-8 border-t border-slate-100 pt-6">
-  <div className="flex items-center justify-between">
-    <h2 className="font-semibold text-slate-900">
-      Project Tasks
-    </h2>
+        <div className="mt-8 border-t border-slate-100 pt-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-slate-900">
+              Project Tasks
+            </h2>
 
-    <span className="text-sm text-slate-500">
-      {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
-    </span>
-  </div>
+            <span className="text-sm text-slate-500">
+              {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
+            </span>
+          </div>
 
-  <div className="mt-5 space-y-3">
-    <Suspense fallback={<p>Loading search...</p>}>
-      <TaskSearch />
-    </Suspense>
+          <div className="mt-5 space-y-3">
+            <Suspense fallback={<p>Loading search...</p>}>
+              <TaskSearch />
+            </Suspense>
 
-    <Suspense fallback={<p>Loading filters...</p>}>
-      <TaskFilters />
-    </Suspense>
-  </div>
+            <Suspense fallback={<p>Loading filters...</p>}>
+              <TaskFilters />
+            </Suspense>
+          </div>
 
-  <Suspense fallback={<p className="mt-5">Loading tasks...</p>}>
-  <TaskResults
-  projectId={projectId}
-  initialData={filteredData}
-/>
-  </Suspense>
-</div>
+          <Suspense fallback={<p className="mt-5">Loading tasks...</p>}>
+            <TaskResults
+              projectId={projectId}
+              initialData={filteredData}
+            />
+          </Suspense>
+        </div>
 
         <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
           <CalendarDays size={17} />
@@ -226,20 +244,22 @@ const [tasks, filteredData] = await Promise.all([
         </div>
       </section>
 
-      {/* Create new task */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="font-semibold text-slate-900">
-          Create a new task
-        </h2>
+      {/* Create new task - owners and admins only */}
+      {canManageProjects && (
+        <section className="rounded-xl border border-slate-200 bg-white p-6">
+          <h2 className="font-semibold text-slate-900">
+            Create a new task
+          </h2>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Add a task to this project.
-        </p>
+          <p className="mt-2 text-sm text-slate-500">
+            Add a task to this project.
+          </p>
 
-        <div className="mt-6">
-          <CreateTaskForm projectId={projectId} />
-        </div>
-      </section>
+          <div className="mt-6">
+            <CreateTaskForm projectId={projectId} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }
