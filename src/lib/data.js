@@ -270,19 +270,60 @@ async function getCachedDashboardStats(workspaceId) {
 
         (
           SELECT COUNT(*)::INTEGER
-          FROM tasks t
-          JOIN projects p ON p.id = t.project_id
+          FROM projects p
           WHERE p.workspace_id = $1
-            AND t.status = 'Completed'
-        ) AS completed_tasks,
+            AND EXISTS (
+              SELECT 1
+              FROM tasks t
+              WHERE t.project_id = p.id
+            )
+            AND NOT EXISTS (
+              SELECT 1
+              FROM tasks t
+              WHERE t.project_id = p.id
+                AND t.status <> 'Completed'
+            )
+        ) AS completed_projects,
+
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM projects p
+          WHERE p.workspace_id = $1
+            AND (
+              NOT EXISTS (
+                SELECT 1
+                FROM tasks t
+                WHERE t.project_id = p.id
+              )
+              OR EXISTS (
+                SELECT 1
+                FROM tasks t
+                WHERE t.project_id = p.id
+                  AND t.status <> 'Completed'
+              )
+            )
+        ) AS pending_projects,
 
         (
           SELECT COUNT(*)::INTEGER
           FROM tasks t
           JOIN projects p ON p.id = t.project_id
           WHERE p.workspace_id = $1
-            AND t.status = 'Pending'
-        ) AS pending_tasks
+        ) AS total_tasks,
+
+        (
+  SELECT COUNT(*)::INTEGER
+  FROM tasks t
+  JOIN projects p ON p.id = t.project_id
+  WHERE p.workspace_id = $1
+    AND t.status = 'Pending'
+) AS pending_tasks
+
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM workspace_members
+          WHERE workspace_id = $1
+        ) AS total_members
     `,
     [workspaceId]
   );

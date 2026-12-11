@@ -1,10 +1,8 @@
 import { connection } from "next/server";
 import {
   FolderKanban,
-  CheckCircle2,
-  Clock3,
+  ListTodo,
   Users,
-  ArrowUpRight,
 } from "lucide-react";
 
 import DashboardGreeting from "@/components/dashboard/dashboard-greeting";
@@ -30,36 +28,31 @@ export default async function DashboardPage() {
   const { activities } = await getWorkspaceActivities(workspace.id, 1, 5);
   const stats = await getDashboardStats();
 
-  const statistics = [
-    {
-      title: "Total Projects",
-      value: stats.total_projects,
-      description: "Across your workspace",
-      icon: FolderKanban,
-      color: "bg-indigo-100 text-indigo-600",
-    },
-    {
-      title: "Completed Tasks",
-      value: stats.completed_tasks,
-      description: "Tasks completed",
-      icon: CheckCircle2,
-      color: "bg-emerald-100 text-emerald-600",
-    },
-    {
-      title: "Pending Tasks",
-      value: stats.pending_tasks,
-      description: "Tasks awaiting completion",
-      icon: Clock3,
-      color: "bg-amber-100 text-amber-600",
-    },
-    {
-      title: "Team Members",
-      value: "8",
-      description: "Active workspace members",
-      icon: Users,
-      color: "bg-purple-100 text-purple-600",
-    },
-  ];
+  
+const statistics = [
+  {
+    title: "Total Projects",
+    value: stats.total_projects,
+    description: `${stats.pending_projects} pending projects`,
+    icon: FolderKanban,
+    color: "bg-indigo-100 text-indigo-600",
+  },
+  {
+    title: "Total Tasks",
+    value: stats.total_tasks,
+    description: `${stats.pending_tasks} pending tasks`,
+    icon: ListTodo,
+    color: "bg-emerald-100 text-emerald-600",
+  },
+  {
+    title: "Workspace Members",
+    value: stats.total_members,
+    description: "People in your workspace",
+    icon: Users,
+    color: "bg-purple-100 text-purple-600",
+  },
+];
+
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -67,7 +60,7 @@ export default async function DashboardPage() {
       <DashboardGreeting name={user?.name?.trim().split(/\s+/)[0] || "there"} />
 
       {/* Statistics */}
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {statistics.map((stat) => {
           const Icon = stat.icon;
 

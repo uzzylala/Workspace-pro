@@ -1,15 +1,38 @@
 import { Suspense } from "react";
-import {
-  Plus,
-  ChevronsUpDown,
-  Layers,
-} from "lucide-react";
+import { Plus, ChevronsUpDown, Layers } from "lucide-react";
 
 import NavLinks from "./nav-links";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 
-export default async function Sidebar() {
+async function SidebarUserProfile() {
   const user = await getCurrentUser();
+
+  return (
+    <div className="shrink-0 border-t border-slate-200 p-4">
+      <div className="flex items-center justify-between rounded-lg px-2 py-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
+            {user?.name?.trim().charAt(0).toUpperCase() || "U"}
+          </div>
+
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-900">
+              {user?.name || "Workspace User"}
+            </p>
+
+            <p className="truncate text-xs text-slate-500">
+              {user?.email || "No email available"}
+            </p>
+          </div>
+        </div>
+
+        <Plus size={17} className="shrink-0 text-slate-400" />
+      </div>
+    </div>
+  );
+}
+
+export default function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
       {/* Brand */}
@@ -35,9 +58,7 @@ export default async function Sidebar() {
               <p className="text-sm font-semibold text-slate-900">
                 Acme Studio
               </p>
-              <p className="text-xs text-slate-500">
-                Free workspace
-              </p>
+              <p className="text-xs text-slate-500">Free workspace</p>
             </div>
           </div>
 
@@ -53,28 +74,16 @@ export default async function Sidebar() {
       </div>
 
       {/* Bottom section */}
-      {/* Bottom section */}
-<div className="shrink-0 border-t border-slate-200 p-4">
-  <div className="flex items-center justify-between rounded-lg px-2 py-2">
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
-        {user?.name?.trim().charAt(0).toUpperCase() || "U"}
-      </div>
-
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-slate-900">
-          {user?.name || "Workspace User"}
-        </p>
-
-        <p className="truncate text-xs text-slate-500">
-          {user?.email || "No email available"}
-        </p>
-      </div>
-    </div>
-
-    <Plus size={17} className="shrink-0 text-slate-400" />
-  </div>
-</div>
+    
+      <Suspense
+        fallback={
+          <div className="shrink-0 border-t border-slate-200 p-4">
+            <div className="h-14 animate-pulse rounded-lg bg-slate-100" />
+          </div>
+        }
+      >
+        <SidebarUserProfile />
+      </Suspense>
     </aside>
   );
 }
