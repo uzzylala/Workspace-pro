@@ -36,7 +36,7 @@ export async function getTaskComments(taskId, workspaceId) {
       WHERE c.task_id = $1
         AND p.workspace_id = $2
       GROUP BY c.id, u.name, wm.role
-      ORDER BY c.created_at ASC, c.id ASC
+      ORDER BY c.created_at DESC, c.id DESC
     `,
     [taskId, workspaceId]
   );
