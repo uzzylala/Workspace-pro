@@ -15,6 +15,28 @@ export async function createTask(previousState, formData) {
   const description = formData.get("description");
   const priority = formData.get("priority");
 
+  const dueDate = formData.get("dueDate");
+
+if (
+  dueDate &&
+  (typeof dueDate !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+    Number.isNaN(Date.parse(`${dueDate}T00:00:00Z`)) ||
+    new Date(`${dueDate}T00:00:00Z`).toISOString().slice(0, 10) !== dueDate)
+) {
+  return {
+    success: false,
+    message: "Please provide a valid due date.",
+  };
+}
+
+if (dueDate && dueDate < new Date().toISOString().slice(0, 10)) {
+  return {
+    success: false,
+    message: "Due date cannot be earlier than the task creation date.",
+  };
+}
+
   if (!title || typeof title !== "string" || !title.trim()) {
     return {
       success: false,
@@ -65,19 +87,27 @@ export async function createTask(previousState, formData) {
     }
 
     const taskResult = await query(
-      `
+  `
     INSERT INTO tasks (
       project_id,
       title,
       description,
       priority,
-      created_by
+      created_by,
+      due_date
     )
-    VALUES ($1, $2, $3, $4, $5)
+    VALUES ($1, $2, $3, $4, $5, $6)
     RETURNING id
   `,
-      [projectId, title.trim(), description.trim(), priority, user.id],
-    );
+  [
+    projectId,
+    title.trim(),
+    description.trim(),
+    priority,
+    user.id,
+    dueDate || null,
+  ],
+);
 
     try {
       await createActivity({
@@ -245,7 +275,24 @@ export async function updateTask(previousState, formData) {
   const title = formData.get("title");
   const description = formData.get("description");
   const priority = formData.get("priority");
+  const dueDate = formData.get("dueDate");
 
+  // Validate due date format.
+  if (
+    dueDate &&
+    (typeof dueDate !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+      Number.isNaN(Date.parse(`${dueDate}T00:00:00Z`)) ||
+      new Date(`${dueDate}T00:00:00Z`).toISOString().slice(0, 10) !==
+        dueDate)
+  ) {
+    return {
+      success: false,
+      message: "Please provide a valid due date.",
+    };
+  }
+
+  // Validate title.
   if (!title || typeof title !== "string" || !title.trim()) {
     return {
       success: false,
@@ -253,13 +300,19 @@ export async function updateTask(previousState, formData) {
     };
   }
 
-  if (!description || typeof description !== "string" || !description.trim()) {
+  // Validate description.
+  if (
+    !description ||
+    typeof description !== "string" ||
+    !description.trim()
+  ) {
     return {
       success: false,
       message: "Task description is required.",
     };
   }
 
+  // Validate priority.
   if (!["Low", "Medium", "High"].includes(priority)) {
     return {
       success: false,
@@ -267,6 +320,7 @@ export async function updateTask(previousState, formData) {
     };
   }
 
+  // Validate task and project IDs.
   if (
     typeof taskId !== "string" ||
     !/^[1-9]\d*$/.test(taskId) ||
@@ -282,25 +336,71 @@ export async function updateTask(previousState, formData) {
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
   const user = await getCurrentUser();
 
+  if (!user) {
+    return {
+      success: false,
+      message: "You must be signed in.",
+    };
+  }
+
   try {
+    // Retrieve the task's original creation date.
+    const existingTask = await query(
+      `
+        SELECT t.created_at
+        FROM tasks t
+        JOIN projects p ON p.id = t.project_id
+        WHERE t.id = $1
+          AND t.project_id = $2
+          AND p.workspace_id = $3
+        LIMIT 1
+      `,
+      [taskId, projectId, workspace.id],
+    );
+
+    if (existingTask.rows.length === 0) {
+      return {
+        success: false,
+        message: "Task not found.",
+      };
+    }
+
+    // Prevent a due date earlier than the creation date.
+    const creationDate = new Date(
+      existingTask.rows[0].created_at,
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    if (dueDate && dueDate < creationDate) {
+      return {
+        success: false,
+        message:
+          "Due date cannot be earlier than the task creation date.",
+      };
+    }
+
+    // Save the updated task.
     const result = await query(
       `
         UPDATE tasks t
         SET
           title = $1,
           description = $2,
-          priority = $3
+          priority = $3,
+          due_date = $4
         FROM projects p
-        WHERE t.id = $4
-          AND t.project_id = $5
+        WHERE t.id = $5
+          AND t.project_id = $6
           AND p.id = t.project_id
-          AND p.workspace_id = $6
+          AND p.workspace_id = $7
         RETURNING t.id
       `,
       [
         title.trim(),
         description.trim(),
         priority,
+        dueDate || null,
         taskId,
         projectId,
         workspace.id,
@@ -314,6 +414,7 @@ export async function updateTask(previousState, formData) {
       };
     }
 
+    // Record the update in workspace activity.
     try {
       await createActivity({
         workspaceId: workspace.id,
@@ -325,12 +426,14 @@ export async function updateTask(previousState, formData) {
         metadata: {
           projectId,
           priority,
+          dueDate: dueDate || null,
         },
       });
     } catch (error) {
       console.error("Task activity logging error:", error);
     }
 
+    // Invalidate cached task and project data.
     updateTag("tasks");
     updateTag(`task-${taskId}`);
     updateTag(`project-${projectId}`);

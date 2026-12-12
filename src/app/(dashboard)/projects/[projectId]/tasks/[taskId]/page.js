@@ -10,9 +10,9 @@ import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getAssignableMembers } from "@/lib/auth/get-assignable-members";
 import TaskDetailsClient from "@/components/projects/task-details-client";
 import TaskComments from "@/components/projects/task-comments";
+import TaskTimeline from "@/components/projects/task-timeline";
 
-export default function TaskDetailsPage({ params })
- {
+export default function TaskDetailsPage({ params }) {
   return (
     <Suspense fallback={<p className="p-6">Loading task...</p>}>
       <TaskDetailsContent params={params} />
@@ -25,11 +25,7 @@ async function TaskDetailsContent({ params }) {
 
   const { taskId, projectId } = await params;
 
-  const workspace = await requireWorkspaceRole([
-    "owner",
-    "admin",
-    "member",
-  ]);
+  const workspace = await requireWorkspaceRole(["owner", "admin", "member"]);
 
   const currentUser = await getCurrentUser();
 
@@ -60,6 +56,8 @@ async function TaskDetailsContent({ params }) {
         currentUserRole={workspace.role}
         assignableMembers={assignableMembers}
       />
+
+      <TaskTimeline createdAt={task.created_at} dueDate={task.due_date} />
 
       <TaskComments
         comments={comments}

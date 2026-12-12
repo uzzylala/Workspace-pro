@@ -23,12 +23,14 @@ export default function CreateTaskForm({ projectId }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("Medium");
+  const [dueDate, setDueDate] = useState("");
 
   useEffect(() => {
     if (state.success) {
       setTitle("");
       setDescription("");
       setPriority("Medium");
+      setDueDate("");
 
       showToast("Task created successfully");
       router.refresh();
@@ -81,7 +83,23 @@ export default function CreateTaskForm({ projectId }) {
           <option value="Medium">Medium</option>
           <option value="High">High</option>
         </select>
+
       </div>
+      <div>
+  <label htmlFor="dueDate">Due date (optional)</label>
+  <input
+    id="dueDate"
+    name="dueDate"
+    type="date"
+    value={dueDate}
+    onChange={(event) => setDueDate(event.target.value)}
+    className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm"
+    disabled={isPending}
+  />
+  <p className="mt-1 text-xs text-slate-500">
+    Set a deadline for completing this task.
+  </p>
+</div>
 
       {state.message && !state.success && (
         <p aria-live="polite" className="text-sm text-red-600">

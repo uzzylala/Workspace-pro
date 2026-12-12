@@ -22,6 +22,11 @@ export default function EditTaskForm({
     task.description || ""
   );
   const [priority, setPriority] = useState(task.priority);
+  const [dueDate, setDueDate] = useState(
+  task.due_date
+    ? new Date(task.due_date).toISOString().slice(0, 10)
+    : ""
+);
 
   const [state, formAction, isPending] = useActionState(
     updateTask,
@@ -100,6 +105,29 @@ export default function EditTaskForm({
           <option value="Medium">Medium</option>
           <option value="High">High</option>
         </select>
+
+        <div>
+  <label
+    htmlFor="dueDate"
+    className="mb-2 block text-sm font-medium text-slate-700"
+  >
+    Due Date (Optional)
+  </label>
+
+  <input
+    id="dueDate"
+    name="dueDate"
+    type="date"
+    value={dueDate}
+    onChange={(event) => setDueDate(event.target.value)}
+    disabled={isPending}
+    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-indigo-500 disabled:opacity-60"
+  />
+
+  <p className="mt-1 text-xs text-slate-500">
+    Leave empty to remove the existing deadline.
+  </p>
+</div>
       </div>
 
       {state.message && !state.success && (

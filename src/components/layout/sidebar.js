@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Plus, ChevronsUpDown, Layers } from "lucide-react";
 
 import NavLinks from "./nav-links";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 
 async function SidebarUserProfile() {
+  await connection();
   const user = await getCurrentUser();
 
   return (

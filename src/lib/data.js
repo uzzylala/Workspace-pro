@@ -230,7 +230,8 @@ async function getCachedTaskById(taskId, workspaceId) {
         t.priority,
         t.status,
         t.assigned_to,
-        t.created_at
+        t.created_at,
+        t.due_date
       FROM tasks t
       JOIN projects p ON p.id = t.project_id
       WHERE t.id = $1
@@ -317,7 +318,7 @@ async function getCachedDashboardStats(workspaceId) {
   JOIN projects p ON p.id = t.project_id
   WHERE p.workspace_id = $1
     AND t.status = 'Pending'
-) AS pending_tasks
+) AS pending_tasks,
 
         (
           SELECT COUNT(*)::INTEGER
@@ -417,4 +418,433 @@ export async function getProjects({
     currentPage,
     pageSize,
   };
+}
+
+export async function getTaskStatusBreakdown() {
+  const workspace = await requireWorkspace();
+
+  return getCachedTaskStatusBreakdown(workspace.id);
+}
+
+async function getCachedTaskStatusBreakdown(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "tasks",
+    "analytics",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        t.status,
+        COUNT(*)::INTEGER AS total
+      FROM tasks t
+      JOIN projects p ON p.id = t.project_id
+      WHERE p.workspace_id = $1
+      GROUP BY t.status
+      ORDER BY
+        CASE t.status
+          WHEN 'Pending' THEN 1
+          WHEN 'In Progress' THEN 2
+          WHEN 'Completed' THEN 3
+          ELSE 4
+        END
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getProjectCompletionStats() {
+  const workspace = await requireWorkspace();
+
+  return getCachedProjectCompletionStats(workspace.id);
+}
+
+async function getCachedProjectCompletionStats(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "projects",
+    "tasks",
+    "analytics",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        CASE
+          WHEN COUNT(t.id) = 0 THEN 'Not Started'
+          WHEN COUNT(t.id) FILTER (
+            WHERE t.status = 'Completed'
+          ) = COUNT(t.id) THEN 'Completed'
+          ELSE 'In Progress'
+        END AS status,
+        COUNT(DISTINCT p.id)::INTEGER AS total
+      FROM projects p
+      LEFT JOIN tasks t ON t.project_id = p.id
+      WHERE p.workspace_id = $1
+      GROUP BY
+        CASE
+          WHEN NOT EXISTS (
+            SELECT 1
+            FROM tasks t2
+            WHERE t2.project_id = p.id
+          ) THEN 'Not Started'
+          WHEN NOT EXISTS (
+            SELECT 1
+            FROM tasks t3
+            WHERE t3.project_id = p.id
+              AND t3.status <> 'Completed'
+          ) THEN 'Completed'
+          ELSE 'In Progress'
+        END
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getProjectPerformance() {
+  const workspace = await requireWorkspace();
+
+  return getCachedProjectPerformance(workspace.id);
+}
+
+async function getCachedProjectPerformance(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "projects",
+    "tasks",
+    "analytics",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        p.id,
+        p.name,
+        COUNT(t.id)::INTEGER AS total_tasks,
+        COUNT(t.id) FILTER (
+          WHERE t.status = 'Completed'
+        )::INTEGER AS completed_tasks,
+        COUNT(t.id) FILTER (
+          WHERE t.status = 'Pending'
+        )::INTEGER AS pending_tasks,
+        COUNT(t.id) FILTER (
+          WHERE t.status = 'In Progress'
+        )::INTEGER AS in_progress_tasks
+      FROM projects p
+      LEFT JOIN tasks t ON t.project_id = p.id
+      WHERE p.workspace_id = $1
+      GROUP BY p.id, p.name
+      ORDER BY p.created_at DESC
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getTeamProductivity() {
+  const workspace = await requireWorkspace();
+
+  return getCachedTeamProductivity(workspace.id);
+}
+
+async function getCachedTeamProductivity(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "tasks",
+    "analytics",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        u.id AS user_id,
+        u.name,
+        COUNT(DISTINCT t.id)::INTEGER AS assigned_tasks,
+
+        COUNT(DISTINCT t.id) FILTER (
+          WHERE t.status = 'Completed'
+        )::INTEGER AS completed_assigned_tasks,
+
+        COUNT(DISTINCT t.id) FILTER (
+          WHERE t.status = 'Pending'
+        )::INTEGER AS pending_tasks,
+
+        COUNT(DISTINCT t.id) FILTER (
+          WHERE t.status = 'In Progress'
+        )::INTEGER AS in_progress_tasks,
+
+        COUNT(DISTINCT a.entity_id) FILTER (
+  WHERE a.activity_type = 'task.status_updated'
+    AND a.metadata->>'newStatus' = 'Completed'
+)::INTEGER AS tasks_completed_by_member
+
+      FROM workspace_members wm
+
+      JOIN neon_auth."user" u
+        ON u.id = wm.user_id
+
+      LEFT JOIN tasks t
+  ON t.assigned_to = wm.user_id
+  AND t.project_id IN (
+    SELECT p.id
+    FROM projects p
+    WHERE p.workspace_id = wm.workspace_id
+  )
+
+      LEFT JOIN workspace_activity a
+        ON a.actor_id = wm.user_id
+        AND a.workspace_id = wm.workspace_id
+
+      WHERE wm.workspace_id = $1
+
+      GROUP BY u.id, u.name
+
+      ORDER BY u.name ASC
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getTaskCompletionTrends() {
+  const workspace = await requireWorkspace();
+
+  return getCachedTaskCompletionTrends(workspace.id);
+}
+
+async function getCachedTaskCompletionTrends(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "tasks",
+    "analytics",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        DATE(a.created_at) AS completion_date,
+        COUNT(DISTINCT a.entity_id)::INTEGER AS completed_tasks
+      FROM workspace_activity a
+      WHERE a.workspace_id = $1
+        AND a.activity_type = 'task.status_updated'
+        AND a.metadata->>'newStatus' = 'Completed'
+        AND a.entity_id IS NOT NULL
+      GROUP BY DATE(a.created_at)
+      ORDER BY completion_date ASC
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getCollaborationStats() {
+  const workspace = await requireWorkspace();
+
+  return getCachedCollaborationStats(workspace.id);
+}
+
+async function getCachedCollaborationStats(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "analytics",
+    "tasks",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      SELECT
+        COUNT(*) FILTER (
+          WHERE activity_type = 'task.comment.created'
+        )::INTEGER AS comments_created,
+
+        COUNT(*) FILTER (
+          WHERE activity_type = 'task.attachment.deleted'
+        )::INTEGER AS attachments_deleted,
+
+        COUNT(*) FILTER (
+         WHERE activity_type = 'task.attachment.uploaded'
+        ) AS attachments_uploaded,
+
+        COUNT(*) FILTER (
+          WHERE activity_type = 'task.created'
+        )::INTEGER AS tasks_created,
+
+        COUNT(*) FILTER (
+          WHERE activity_type = 'task.updated'
+        )::INTEGER AS tasks_updated,
+
+        COUNT(DISTINCT actor_id)::INTEGER AS active_contributors
+
+      FROM workspace_activity
+      WHERE workspace_id = $1
+    `,
+    [workspaceId]
+  );
+
+  return result.rows[0];
+}
+
+export async function getMemberEngagement() {
+  const workspace = await requireWorkspace();
+
+  return getCachedMemberEngagement(workspace.id);
+}
+
+async function getCachedMemberEngagement(workspaceId) {
+  "use cache";
+
+  cacheLife("minutes");
+  cacheTag(
+    "analytics",
+    "tasks",
+    `workspace-${workspaceId}-stats`
+  );
+
+  const result = await query(
+    `
+      WITH activity_stats AS (
+        SELECT
+          actor_id,
+
+          COUNT(*) FILTER (
+            WHERE activity_type = 'task.comment.created'
+          )::INTEGER AS comments_posted,
+
+          COUNT(*) FILTER (
+            WHERE activity_type = 'task.created'
+          )::INTEGER AS tasks_created,
+
+          COUNT(*) FILTER (
+            WHERE activity_type = 'task.updated'
+          )::INTEGER AS tasks_updated,
+
+          MAX(created_at) AS last_activity
+
+        FROM workspace_activity
+        WHERE workspace_id = $1
+        GROUP BY actor_id
+      ),
+
+      attachment_stats AS (
+        SELECT
+          ta.uploaded_by AS user_id,
+          COUNT(*)::INTEGER AS files_attached
+
+        FROM task_attachments ta
+
+        JOIN task_comments tc
+          ON tc.id = ta.comment_id
+
+        JOIN tasks t
+          ON t.id = tc.task_id
+
+        JOIN projects p
+          ON p.id = t.project_id
+
+        WHERE p.workspace_id = $1
+        GROUP BY ta.uploaded_by
+      )
+
+      SELECT
+        u.id AS user_id,
+        u.name,
+
+        COALESCE(a.comments_posted, 0) AS comments_posted,
+        COALESCE(a.tasks_created, 0) AS tasks_created,
+        COALESCE(a.tasks_updated, 0) AS tasks_updated,
+        COALESCE(f.files_attached, 0) AS files_attached,
+        a.last_activity
+
+      FROM workspace_members wm
+
+      JOIN neon_auth."user" u
+        ON u.id = wm.user_id
+
+      LEFT JOIN activity_stats a
+        ON a.actor_id = wm.user_id
+
+      LEFT JOIN attachment_stats f
+        ON f.user_id = wm.user_id
+
+      WHERE wm.workspace_id = $1
+
+      ORDER BY u.name ASC
+    `,
+    [workspaceId]
+  );
+
+  return result.rows;
+}
+
+export async function getOverdueTasks() {
+  const workspace = await requireWorkspace();
+
+  const result = await query(
+    `
+      SELECT
+        COUNT(*) AS total
+      FROM tasks t
+      JOIN projects p ON p.id = t.project_id
+      WHERE p.workspace_id = $1
+        AND t.due_date < CURRENT_DATE
+        AND t.status <> 'Completed'
+    `,
+    [workspace.id],
+  );
+
+  return Number(result.rows[0].total);
+}
+
+export async function getOverdueTasksList() {
+  const workspace = await requireWorkspace();
+
+  const result = await query(
+    `
+      SELECT
+        t.id,
+        t.title,
+        t.due_date,
+        t.status,
+        p.name AS project_name,
+        u.name AS assigned_to_name
+      FROM tasks t
+      JOIN projects p
+        ON p.id = t.project_id
+      LEFT JOIN neon_auth."user" u
+        ON u.id = t.assigned_to
+      WHERE p.workspace_id = $1
+        AND t.due_date < CURRENT_DATE
+        AND t.status <> 'Completed'
+      ORDER BY t.due_date ASC
+    `,
+    [workspace.id],
+  );
+
+  return result.rows;
 }

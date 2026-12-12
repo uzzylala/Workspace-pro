@@ -185,6 +185,27 @@ export async function createTaskComment(previousState, formData) {
   console.error("Task comment activity logging error:", error);
 }
 
+if (uploadedAttachment) {
+  try {
+    await createActivity({
+      workspaceId: workspace.id,
+      actorId: user.id,
+      activityType: "task.attachment.uploaded",
+      entityType: "task",
+      entityId: String(taskId),
+      description: `Uploaded attachment "${uploadedAttachment.originalName}" to task "${taskResult.rows[0].title}"`,
+      metadata: {
+        projectId: String(taskResult.rows[0].project_id),
+        commentId: String(comment.id),
+        fileName: uploadedAttachment.originalName,
+        fileSize: uploadedAttachment.size,
+      },
+    });
+  } catch (error) {
+    console.error("Attachment upload activity logging error:", error);
+  }
+}
+
   updateTag("tasks");
 
   return {
