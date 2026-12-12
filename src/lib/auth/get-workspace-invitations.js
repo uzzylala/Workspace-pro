@@ -36,9 +36,9 @@ export async function getWorkspaceInvitations(page = 1) {
         wi.created_at,
         inviter.role AS invited_by_role
       FROM workspace_invitations wi
-      JOIN workspace_members inviter
-        ON inviter.user_id = wi.invited_by
-        AND inviter.workspace_id = wi.workspace_id
+      LEFT JOIN workspace_members inviter
+  ON inviter.user_id = wi.invited_by
+  AND inviter.workspace_id = wi.workspace_id
       WHERE wi.workspace_id = $1
       ORDER BY wi.created_at DESC, wi.id DESC
       LIMIT $2 OFFSET $3
@@ -60,10 +60,11 @@ export async function getWorkspaceInvitations(page = 1) {
     return {
       ...invitation,
       status,
-      invited_by_label:
-        invitation.invited_by_role === "owner"
-          ? "Owner"
-          : "Admin",
+      invited_by_label: invitation.invited_by_role
+  ? invitation.invited_by_role === "owner"
+    ? "Owner"
+    : "Admin"
+  : "Former member",
     };
   });
 

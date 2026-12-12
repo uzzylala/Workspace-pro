@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getWorkspaceInvitations } from "@/lib/auth/get-workspace-invitations";
 import InvitationForm from "@/components/team/invitation-form";
 import RevokeInvitationButton from "@/components/team/revoke-invitation-button";
@@ -10,8 +11,15 @@ export default async function InvitationsPage({searchParams}) {
   totalPages,
   totalInvitations,
 } = await getWorkspaceInvitations(
-  Number(searchParams?.page) || 1
+  Number(params?.page) || 1
 );
+
+const statusStyles = {
+  Pending: "bg-amber-100 text-amber-700",
+  Accepted: "bg-green-100 text-green-700",
+  Revoked: "bg-red-100 text-red-700",
+  Expired: "bg-slate-100 text-slate-600",
+};
 
   return (
     <main className="space-y-6">
@@ -72,8 +80,14 @@ export default async function InvitationsPage({searchParams}) {
               </td>
 
               <td className="whitespace-nowrap px-6 py-4">
-                {invitation.status}
-              </td>
+  <span
+    className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+      statusStyles[invitation.status]
+    }`}
+  >
+    {invitation.status}
+  </span>
+</td>
 
               <td className="whitespace-nowrap px-6 py-4">
                 {new Date(invitation.expires_at).toLocaleDateString()}
@@ -102,33 +116,35 @@ export default async function InvitationsPage({searchParams}) {
   </p>
 
   <div className="flex items-center gap-2">
-    <a
-      href={`/team/invitations?page=${currentPage - 1}`}
-      aria-disabled={currentPage <= 1}
-      className={`rounded-lg border px-3 py-2 text-sm ${
-        currentPage <= 1
-          ? "pointer-events-none opacity-40"
-          : "hover:bg-gray-50"
-      }`}
-    >
-      Previous
-    </a>
+    {currentPage > 1 ? (
+      <Link
+        href={`/invitations?page=${currentPage - 1}`}
+        className="rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50"
+      >
+        Previous
+      </Link>
+    ) : (
+      <span className="cursor-not-allowed rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-400">
+        Previous
+      </span>
+    )}
 
     <span className="px-2 text-sm text-gray-600">
       Page {currentPage} of {totalPages || 1}
     </span>
 
-    <a
-      href={`/team/invitations?page=${currentPage + 1}`}
-      aria-disabled={currentPage >= totalPages}
-      className={`rounded-lg border px-3 py-2 text-sm ${
-        currentPage >= totalPages
-          ? "pointer-events-none opacity-40"
-          : "hover:bg-gray-50"
-      }`}
-    >
-      Next
-    </a>
+    {currentPage < totalPages ? (
+      <Link
+        href={`/invitations?page=${currentPage + 1}`}
+        className="rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50"
+      >
+        Next
+      </Link>
+    ) : (
+      <span className="cursor-not-allowed rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-400">
+        Next
+      </span>
+    )}
   </div>
 </div>
 

@@ -848,3 +848,68 @@ export async function getOverdueTasksList() {
 
   return result.rows;
 }
+
+export async function searchWorkspace(queryText) {
+  const workspace = await requireWorkspace();
+
+  const searchTerm = queryText.trim();
+
+  if (searchTerm.length < 2) {
+    return {
+      projects: [],
+      tasks: [],
+      members: [],
+    };
+  }
+
+  const searchPattern = `%${searchTerm}%`;
+
+  const result = await query(
+    `
+      SELECT
+  'project' AS type,
+  p.id::TEXT AS id,
+  p.name AS title,
+  NULL AS project_name,
+  NULL AS project_id
+FROM projects p
+WHERE p.workspace_id = $1
+  AND p.name ILIKE $2
+
+UNION ALL
+
+SELECT
+  'task' AS type,
+  t.id::TEXT AS id,
+  t.title,
+  p.name AS project_name,
+  t.project_id::TEXT AS project_id
+FROM tasks t
+JOIN projects p ON p.id = t.project_id
+WHERE p.workspace_id = $1
+  AND t.title ILIKE $2
+
+UNION ALL
+
+SELECT
+  'member' AS type,
+  u.id::TEXT AS id,
+  u.name AS title,
+  NULL AS project_name,
+  NULL AS project_id
+FROM workspace_members wm
+JOIN neon_auth."user" u ON u.id = wm.user_id
+WHERE wm.workspace_id = $1
+  AND u.name ILIKE $2
+
+LIMIT 15
+    `,
+    [workspace.id, searchPattern],
+  );
+
+  return {
+    projects: result.rows.filter((item) => item.type === "project"),
+    tasks: result.rows.filter((item) => item.type === "task"),
+    members: result.rows.filter((item) => item.type === "member"),
+  };
+}

@@ -123,7 +123,7 @@ export default async function TeamMembersPage({ searchParams }) {
             <div className="flex gap-2">
               {currentPage > 1 && (
                 <Link
-                  href={`/team/members?page=${currentPage - 1}&search=${encodeURIComponent(searchTerm)}&role=${roleFilter}`}
+                  href={`/members?page=${currentPage - 1}&search=${encodeURIComponent(searchTerm)}&role=${roleFilter}`}
                 >
                   Previous
                 </Link>
@@ -131,7 +131,7 @@ export default async function TeamMembersPage({ searchParams }) {
 
               {currentPage < totalPages && (
                 <Link
-                  href={`/team/members?page=${currentPage + 1}&search=${encodeURIComponent(searchTerm)}&role=${roleFilter}`}
+                  href={`/members?page=${currentPage + 1}&search=${encodeURIComponent(searchTerm)}&role=${roleFilter}`}
                   className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Next

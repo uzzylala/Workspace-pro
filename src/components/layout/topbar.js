@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import GlobalSearch from "@/components/search/global-search";
 
 
 import NotificationBell from "@/components/notifications/notification-bell";
 import { authClient } from "@/lib/auth/client";
 import NavLinks from "./nav-links";
-import { HelpCircle, LogOut, Menu, Search } from "lucide-react";
+import { HelpCircle, Layers, LogOut, Menu, X } from "lucide-react";
 
 export default function Topbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -53,16 +54,7 @@ export default function Topbar() {
 
           {/* Search */}
           <div className="relative w-full max-w-md">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-
-            <input
-              type="search"
-              placeholder="Search anything..."
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-400 focus:bg-white"
-            />
+            <GlobalSearch />
           </div>
         </div>
 
