@@ -463,7 +463,6 @@ export async function updateTaskStatus(previousState, formData) {
   }
 }
 
-
 export async function deleteTask(previousState, formData) {
   const taskId = formData.get("taskId");
   const projectId = formData.get("projectId");
@@ -631,19 +630,24 @@ export async function assignTask(previousState, formData) {
           target_task.id,
           target_task.title,
           COALESCE(
-            array_agg(inserted_assignments.user_id)
-              FILTER (
-                WHERE inserted_assignments.user_id IS NOT NULL
-              ),
+            (
+              SELECT array_agg(ia.user_id)
+              FROM inserted_assignments ia
+            ),
             ARRAY[]::UUID[]
           ) AS newly_assigned_ids,
+          COALESCE(
+            (
+              SELECT array_agg(da.user_id)
+              FROM deleted_assignments da
+            ),
+            ARRAY[]::UUID[]
+          ) AS unassigned_ids,
           (
             SELECT COUNT(*)
             FROM eligible_assignees
           ) AS eligible_count
         FROM target_task
-        LEFT JOIN inserted_assignments ON TRUE
-        GROUP BY target_task.id, target_task.title
       `,
       [taskId, projectId, workspace.id, uniqueAssigneeIds]
     );
@@ -664,6 +668,7 @@ export async function assignTask(previousState, formData) {
       };
     }
 
+    // Notify newly assigned members.
     for (const assigneeId of task.newly_assigned_ids) {
       if (assigneeId === user.id) continue;
 
@@ -681,6 +686,25 @@ export async function assignTask(previousState, formData) {
         });
       } catch (error) {
         console.error("New assignee notification error:", error);
+      }
+    }
+
+    // Notify members removed from the task.
+    for (const assigneeId of task.unassigned_ids) {
+      try {
+        await createNotification({
+          userId: assigneeId,
+          workspaceId: workspace.id,
+          actorId: user.id,
+          notificationType: "task.unassigned",
+          title: "Task unassigned",
+          message: `You have been unassigned from task "${task.title}".`,
+          entityType: "task",
+          entityId: String(task.id),
+          link: `/projects/${projectId}/tasks/${taskId}`,
+        });
+      } catch (error) {
+        console.error("Unassignment notification error:", error);
       }
     }
 
@@ -703,5 +727,8 @@ export async function assignTask(previousState, formData) {
     };
   }
 }
+
+
+
 
 

@@ -10,6 +10,7 @@ import {
   Users
 } from "lucide-react";
 
+import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import CreateTaskForm from "@/components/projects/create-task-form";
 import {
@@ -41,6 +42,7 @@ async function ProjectContent({ params, searchParams }) {
     "admin",
     "member",
   ]);
+  const currentUser = await getCurrentUser();
 
   const canManageProjects = ["owner", "admin"].includes(
     workspace.role
@@ -254,9 +256,11 @@ async function ProjectContent({ params, searchParams }) {
 
           <Suspense fallback={<p className="mt-5">Loading tasks...</p>}>
             <TaskResults
-              projectId={projectId}
-              initialData={filteredData}
-            />
+  projectId={projectId}
+  initialData={filteredData}
+  currentUserId={currentUser.id}
+  currentUserRole={workspace.role}
+/>
           </Suspense>
         </div>
 

@@ -11,6 +11,7 @@ import { getAssignableMembers } from "@/lib/auth/get-assignable-members";
 import TaskDetailsClient from "@/components/projects/task-details-client";
 import TaskComments from "@/components/projects/task-comments";
 import TaskTimeline from "@/components/projects/task-timeline";
+import UnauthorizedTaskPage from "./unauthorized";
 
 export default function TaskDetailsPage({ params }) {
   return (
@@ -25,14 +26,33 @@ async function TaskDetailsContent({ params }) {
 
   const { taskId, projectId } = await params;
 
-  const workspace = await requireWorkspaceRole(["owner", "admin", "member"]);
+  const workspace = await requireWorkspaceRole([
+    "owner",
+    "admin",
+    "member",
+  ]);
 
   const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    notFound();
+  }
 
   const task = await getTaskById(taskId);
 
   if (!task || String(task.project_id) !== projectId) {
     notFound();
+  }
+
+  if (workspace.role === "member") {
+    const isAssigned = task.assigned_members.some(
+      (member) =>
+        member.user_id.toLowerCase() === currentUser.id.toLowerCase()
+    );
+
+    if (!isAssigned) {
+      return <UnauthorizedTaskPage />;
+    }
   }
 
   const comments = await getTaskComments(taskId, workspace.id);
