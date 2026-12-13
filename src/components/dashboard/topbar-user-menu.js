@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
+
+import { authClient } from "@/lib/auth/client";
+
+export default function TopbarUserMenu({
+  user,
+  workspace,
+  avatarUrl,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const menuRef = useRef(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const initials =
+    user?.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "U";
+
+  // Close the menu when clicking outside or pressing Escape.
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  // Reset menu and logout state when the route or user changes.
+  useEffect(() => {
+    setIsOpen(false);
+    setIsLoggingOut(false);
+  }, [pathname, user?.id]);
+
+  async function handleLogout() {
+    try {
+      setIsLoggingOut(true);
+
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      setIsOpen(false);
+
+      router.replace("/auth/sign-in");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+      setIsLoggingOut(false);
+    }
+  }
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen((previous) => !previous)}
+        aria-label="Open account menu"
+        aria-expanded={isOpen}
+        className="flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-100"
+      >
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={user?.name || "Profile"}
+            className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+          />
+        ) : (
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+            {initials}
+          </div>
+        )}
+
+        <ChevronDown
+          size={16}
+          className={`hidden text-slate-500 transition sm:block ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+          <div className="border-b border-slate-100 p-4">
+            <div className="flex items-center gap-3">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={user?.name || "Profile"}
+                  className="h-10 w-10 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
+                  {initials}
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {user?.name || "Workspace User"}
+                </p>
+
+                <p className="truncate text-xs text-slate-500">
+                  {user?.email || "No email available"}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3">
+              <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium capitalize text-indigo-700">
+                {workspace?.role || "Member"}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-2">
+            <Link
+              href={`/members/${user?.id}`}
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              <UserRound size={17} />
+              Profile
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            >
+              <LogOut size={17} />
+              {isLoggingOut ? "Signing out..." : "Sign Out"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

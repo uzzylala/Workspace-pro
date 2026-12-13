@@ -1,41 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+
 import GlobalSearch from "@/components/search/global-search";
-
-
 import NotificationBell from "@/components/notifications/notification-bell";
-import { authClient } from "@/lib/auth/client";
+import TopbarUserMenu from "@/components/dashboard/topbar-user-menu";
+
 import NavLinks from "./nav-links";
-import { HelpCircle, Layers, LogOut, Menu, X } from "lucide-react";
+import { HelpCircle, Layers, Menu, X } from "lucide-react";
 
-export default function Topbar() {
+export default function Topbar({ user, workspace, avatarUrl }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const router = useRouter();
 
-  useEffect(() => {
-    setIsLoggingOut(false);
-  }, []);
-
-  async function handleLogout() {
-    try {
-      setIsLoggingOut(true);
-
-      const { error } = await authClient.signOut();
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      router.replace("/auth/sign-in");
-      router.refresh();
-    } catch (error) {
-      console.error("Logout error:", error);
-      setIsLoggingOut(false);
-    }
-  }
+  const initials = user?.name
+    ?.trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("") || "U";
 
   return (
     <>
@@ -71,15 +53,12 @@ export default function Topbar() {
 
           <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-red-600 disabled:opacity-60"
-          >
-            <LogOut size={17} />
-            <span>{isLoggingOut ? "Signing out..." : "Sign out"}</span>
-          </button>
+          {/* User Account Menu */}
+          <TopbarUserMenu
+            user={user}
+            workspace={workspace}
+            avatarUrl={avatarUrl}
+          />
         </div>
       </header>
 
@@ -149,25 +128,31 @@ export default function Topbar() {
             {/* User section */}
             <div className="shrink-0 border-t border-slate-200 p-4">
               <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
-                  U
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    Workspace User
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={user?.name || "Profile"}
+                    className="h-9 w-9 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+                    {initials}
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-slate-900">
+                    {user?.name || "Workspace User"}
                   </p>
-                  <p className="text-xs text-slate-500">user@example.com</p>
+
+                  <p className="truncate text-xs text-slate-500">
+                    {user?.email || "No email available"}
+                  </p>
+
+                  <span className="mt-1 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium capitalize text-indigo-700">
+                    {workspace?.role || "Member"}
+                  </span>
                 </div>
-                .
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={isLoggingOut}
-                  className="mt-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
-                >
-                  <LogOut size={17} />
-                  {isLoggingOut ? "Signing out..." : "Sign out"}
-                </button>
               </div>
             </div>
           </aside>

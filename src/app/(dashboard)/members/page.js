@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 
@@ -6,7 +7,7 @@ import MemberRoleSelect from "@/components/team/member-role-select";
 import RemoveMemberButton from "@/components/team/remove-member-button";
 import MemberFilters from "@/components/team/member-filters";
 
-export default async function TeamMembersPage({ searchParams }) {
+async function MembersContent({ searchParams }) {
   await connection();
 
   const params = await searchParams;
@@ -27,7 +28,9 @@ export default async function TeamMembersPage({ searchParams }) {
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Team Members</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">
+          Team Members
+        </h1>
 
         <p className="mt-2 text-sm text-slate-500">
           Manage and view the people in your workspace.
@@ -35,9 +38,9 @@ export default async function TeamMembersPage({ searchParams }) {
       </div>
 
       <MemberFilters
-  searchTerm={searchTerm}
-  roleFilter={roleFilter}
-/>
+        searchTerm={searchTerm}
+        roleFilter={roleFilter}
+      />
 
       <div className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 px-6 py-4">
@@ -55,11 +58,22 @@ export default async function TeamMembersPage({ searchParams }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Member</th>
-                  <th className="px-6 py-4 font-medium">Role</th>
-                  <th className="px-6 py-4 font-medium">Date Joined</th>
+                  <th className="px-6 py-4 font-medium">
+                    Member
+                  </th>
+
+                  <th className="px-6 py-4 font-medium">
+                    Role
+                  </th>
+
+                  <th className="px-6 py-4 font-medium">
+                    Date Joined
+                  </th>
+
                   {["owner", "admin"].includes(currentUserRole) && (
-                    <th className="px-6 py-4 font-medium">Actions</th>
+                    <th className="px-6 py-4 font-medium">
+                      Actions
+                    </th>
                   )}
                 </tr>
               </thead>
@@ -68,10 +82,16 @@ export default async function TeamMembersPage({ searchParams }) {
                 {members.map((member) => (
                   <tr key={member.user_id}>
                     <td className="px-6 py-4">
-                      <p className="font-medium text-slate-900">
+                      <Link
+                        href={`/members/${member.user_id}`}
+                        className="font-medium text-slate-900 hover:text-blue-600 hover:underline"
+                      >
                         {member.name}
+                      </Link>
+
+                      <p className="mt-1 text-slate-500">
+                        {member.email}
                       </p>
-                      <p className="mt-1 text-slate-500">{member.email}</p>
                     </td>
 
                     <td className="px-6 py-4">
@@ -81,12 +101,15 @@ export default async function TeamMembersPage({ searchParams }) {
                     </td>
 
                     <td className="px-6 py-4 text-slate-500">
-                      {new Date(member.joined_at).toLocaleDateString("en-GB", {
+                      {new Date(
+                        member.joined_at
+                      ).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
                       })}
                     </td>
+
                     {["owner", "admin"].includes(currentUserRole) && (
                       <td className="px-6 py-4">
                         {member.role === "owner" ? (
@@ -124,6 +147,7 @@ export default async function TeamMembersPage({ searchParams }) {
               {currentPage > 1 && (
                 <Link
                   href={`/members?page=${currentPage - 1}&search=${encodeURIComponent(searchTerm)}&role=${roleFilter}`}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Previous
                 </Link>
@@ -142,5 +166,19 @@ export default async function TeamMembersPage({ searchParams }) {
         )}
       </div>
     </div>
+  );
+}
+
+export default function TeamMembersPage({ searchParams }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl py-10 text-center text-sm text-slate-500">
+          Loading members...
+        </div>
+      }
+    >
+      <MembersContent searchParams={searchParams} />
+    </Suspense>
   );
 }

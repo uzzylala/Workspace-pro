@@ -40,6 +40,7 @@ export default function ProjectResults({ initialData }) {
         }
 
         const result = await response.json();
+        console.log("PROJECT DATA:", result.projects);
 
         setData(result);
       } catch (error) {
@@ -143,11 +144,41 @@ export default function ProjectResults({ initialData }) {
                 />
               </div>
 
-              <div className="mt-4">
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                  {project.status}
-                </span>
-              </div>
+              <div className="mt-4 flex items-center justify-between">
+  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+    {project.status}
+  </span>
+
+  <div className="flex items-center">
+    <div className="flex -space-x-2">
+      {project.assigned_members?.map((member) => (
+        <div
+          key={member.user_id}
+          className="h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-slate-200"
+          title="Assigned member"
+        >
+          {member.avatar_url ? (
+            <img
+              src={member.avatar_url}
+              alt="Assigned member"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-slate-500">
+              ?
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+
+    {project.assigned_members_count > 4 && (
+      <span className="ml-2 text-xs font-medium text-slate-500">
+        +{project.assigned_members_count - 4} others
+      </span>
+    )}
+  </div>
+</div>
             </Link>
           ))}
         </div>

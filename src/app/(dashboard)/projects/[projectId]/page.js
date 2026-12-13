@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   FolderKanban,
+  Users
 } from "lucide-react";
 
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
@@ -83,6 +84,12 @@ async function ProjectContent({ params, searchParams }) {
 
   const totalTasks = tasks.length;
 
+  const assignedMembersCount = new Set(
+  tasks.flatMap((task) =>
+    task.assigned_members.map((member) => member.user_id)
+  )
+).size;
+
   const progress =
     totalTasks === 0
       ? 0
@@ -135,7 +142,7 @@ async function ProjectContent({ params, searchParams }) {
       </div>
 
       {/* Project statistics */}
-      <section className="grid gap-5 sm:grid-cols-3">
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
@@ -183,6 +190,21 @@ async function ProjectContent({ params, searchParams }) {
             {pendingTasks}
           </p>
         </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+  <div className="flex items-center gap-3">
+    <div className="rounded-lg bg-violet-50 p-2 text-violet-600">
+      <Users size={20} />
+    </div>
+
+    <p className="text-sm text-slate-500">
+      Assigned Members
+    </p>
+  </div>
+
+  <p className="mt-5 text-3xl font-bold text-slate-900">
+    {assignedMembersCount}
+  </p>
+</div>
       </section>
 
       {/* Project overview */}

@@ -75,11 +75,13 @@ export default function TaskDetailsClient({
       {canManageTask && (
         <div className="mt-8">
           <AssignTaskForm
-            taskId={String(task.id)}
-            projectId={projectId}
-            assignableMembers={assignableMembers}
-            currentAssigneeId={task.assigned_to}
-          />
+  taskId={String(task.id)}
+  projectId={projectId}
+  assignableMembers={assignableMembers}
+  currentAssigneeIds={task.assigned_members.map(
+    (member) => member.user_id
+  )}
+/>
         </div>
       )}
 

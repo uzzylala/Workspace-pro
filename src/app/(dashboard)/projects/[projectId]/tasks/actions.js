@@ -145,130 +145,6 @@ if (dueDate && dueDate < new Date().toISOString().slice(0, 10)) {
   }
 }
 
-export async function updateTaskStatus(previousState, formData) {
-  const taskId = formData.get("taskId");
-  const projectId = formData.get("projectId");
-  const status = formData.get("status");
-
-  if (!["Pending", "In Progress", "Completed"].includes(status)) {
-    return { success: false, message: "Please select a valid status." };
-  }
-
-  if (
-    typeof taskId !== "string" ||
-    !/^[1-9]\d*$/.test(taskId) ||
-    typeof projectId !== "string" ||
-    !/^[1-9]\d*$/.test(projectId)
-  ) {
-    return { success: false, message: "Invalid task or project." };
-  }
-
-  const workspace = await requireWorkspace();
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return { success: false, message: "You must be signed in." };
-  }
-
-  const taskResult = await query(
-    `
-    SELECT t.status
-    FROM tasks t
-    JOIN projects p ON p.id = t.project_id
-    WHERE t.id = $1
-      AND t.project_id = $2
-      AND p.workspace_id = $3
-      AND (
-        $4 IN ('owner', 'admin')
-        OR (
-          $4 = 'member'
-          AND t.assigned_to = $5
-        )
-      )
-    LIMIT 1
-  `,
-    [taskId, projectId, workspace.id, workspace.role, user.id],
-  );
-
-  if (taskResult.rows.length === 0) {
-    return {
-      success: false,
-      message: "Task not found or you do not have permission to update it.",
-    };
-  }
-
-  const previousStatus = taskResult.rows[0].status;
-
-  if (previousStatus !== status) {
-    try {
-      await createActivity({
-        workspaceId: workspace.id,
-        actorId: user.id,
-        activityType: "task.status_updated",
-        entityType: "task",
-        entityId: taskId,
-        description: `Changed task status from ${previousStatus} to ${status}`,
-        metadata: {
-          projectId,
-          previousStatus,
-          newStatus: status,
-        },
-      });
-    } catch (error) {
-      console.error("Task status activity logging error:", error);
-    }
-  }
-
-  if (!user) {
-    return { success: false, message: "You must be signed in." };
-  }
-
-  try {
-    const result = await query(
-      `
-        UPDATE tasks t
-        SET status = $1
-        FROM projects p
-        WHERE t.id = $2
-          AND t.project_id = $3
-          AND p.id = t.project_id
-          AND p.workspace_id = $4
-          AND (
-            $5 IN ('owner', 'admin')
-            OR (
-              $5 = 'member'
-              AND t.assigned_to = $6
-            )
-          )
-        RETURNING t.id
-      `,
-      [status, taskId, projectId, workspace.id, workspace.role, user.id],
-    );
-
-    if (result.rows.length === 0) {
-      return {
-        success: false,
-        message: "Task not found or you do not have permission to update it.",
-      };
-    }
-
-    updateTag("tasks");
-    updateTag(`task-${taskId}`);
-    updateTag(`project-${projectId}`);
-    updateTag(`workspace-${workspace.id}-tasks`);
-    updateTag(`workspace-${workspace.id}-stats`);
-
-    return { success: true, message: "Task status updated successfully!" };
-  } catch (error) {
-    console.error("Update task status error:", error);
-
-    return {
-      success: false,
-      message: "Something went wrong while updating the task status.",
-    };
-  }
-}
-
 export async function updateTask(previousState, formData) {
   const taskId = formData.get("taskId");
   const projectId = formData.get("projectId");
@@ -454,6 +330,141 @@ export async function updateTask(previousState, formData) {
   }
 }
 
+export async function updateTaskStatus(previousState, formData) {
+  const taskId = formData.get("taskId");
+  const projectId = formData.get("projectId");
+  const status = formData.get("status");
+
+  if (!["Pending", "In Progress", "Completed"].includes(status)) {
+    return { success: false, message: "Please select a valid status." };
+  }
+
+  if (
+    typeof taskId !== "string" ||
+    !/^[1-9]\d*$/.test(taskId) ||
+    typeof projectId !== "string" ||
+    !/^[1-9]\d*$/.test(projectId)
+  ) {
+    return { success: false, message: "Invalid task or project." };
+  }
+
+  const workspace = await requireWorkspace();
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { success: false, message: "You must be signed in." };
+  }
+
+  const taskResult = await query(
+    `
+    SELECT t.status
+    FROM tasks t
+    JOIN projects p ON p.id = t.project_id
+    WHERE t.id = $1
+      AND t.project_id = $2
+      AND p.workspace_id = $3
+      AND (
+  $4 IN ('owner', 'admin')
+  OR (
+    $4 = 'member'
+    AND EXISTS (
+      SELECT 1
+      FROM task_assignees ta
+      WHERE ta.task_id = t.id
+        AND ta.user_id = $5
+    )
+  )
+)
+      )
+    LIMIT 1
+  `,
+    [taskId, projectId, workspace.id, workspace.role, user.id],
+  );
+
+  if (taskResult.rows.length === 0) {
+    return {
+      success: false,
+      message: "Task not found or you do not have permission to update it.",
+    };
+  }
+
+  const previousStatus = taskResult.rows[0].status;
+
+  if (previousStatus !== status) {
+    try {
+      await createActivity({
+        workspaceId: workspace.id,
+        actorId: user.id,
+        activityType: "task.status_updated",
+        entityType: "task",
+        entityId: taskId,
+        description: `Changed task status from ${previousStatus} to ${status}`,
+        metadata: {
+          projectId,
+          previousStatus,
+          newStatus: status,
+        },
+      });
+    } catch (error) {
+      console.error("Task status activity logging error:", error);
+    }
+  }
+
+  if (!user) {
+    return { success: false, message: "You must be signed in." };
+  }
+
+  try {
+    const result = await query(
+      `
+        UPDATE tasks t
+        SET status = $1
+        FROM projects p
+        WHERE t.id = $2
+          AND t.project_id = $3
+          AND p.id = t.project_id
+          AND p.workspace_id = $4
+          AND (
+  $5 IN ('owner', 'admin')
+  OR (
+    $5 = 'member'
+    AND EXISTS (
+      SELECT 1
+      FROM task_assignees ta
+      WHERE ta.task_id = t.id
+        AND ta.user_id = $6
+    )
+  )
+)
+        RETURNING t.id
+      `,
+      [status, taskId, projectId, workspace.id, workspace.role, user.id],
+    );
+
+    if (result.rows.length === 0) {
+      return {
+        success: false,
+        message: "Task not found or you do not have permission to update it.",
+      };
+    }
+
+    updateTag("tasks");
+    updateTag(`task-${taskId}`);
+    updateTag(`project-${projectId}`);
+    updateTag(`workspace-${workspace.id}-tasks`);
+    updateTag(`workspace-${workspace.id}-stats`);
+
+    return { success: true, message: "Task status updated successfully!" };
+  } catch (error) {
+    console.error("Update task status error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while updating the task status.",
+    };
+  }
+}
+
 export async function deleteTask(previousState, formData) {
   const taskId = formData.get("taskId");
   const projectId = formData.get("projectId");
@@ -535,7 +546,10 @@ export async function deleteTask(previousState, formData) {
 export async function assignTask(previousState, formData) {
   const taskId = formData.get("taskId");
   const projectId = formData.get("projectId");
-  const assigneeId = formData.get("assigneeId");
+
+  const assigneeIds = formData
+    .getAll("assigneeIds")
+    .filter((id) => typeof id === "string");
 
   if (
     typeof taskId !== "string" ||
@@ -549,17 +563,20 @@ export async function assignTask(previousState, formData) {
     };
   }
 
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
   if (
-    typeof assigneeId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      assigneeId,
-    )
+    assigneeIds.length === 0 ||
+    assigneeIds.some((id) => !uuidRegex.test(id))
   ) {
     return {
       success: false,
-      message: "Invalid assignee.",
+      message: "Please select at least one valid assignee.",
     };
   }
+
+  const uniqueAssigneeIds = [...new Set(assigneeIds)];
 
   const workspace = await requireWorkspaceRole(["owner", "admin"]);
   const user = await getCurrentUser();
@@ -574,120 +591,98 @@ export async function assignTask(previousState, formData) {
   try {
     const result = await query(
       `
-        
-    WITH previous_assignment AS (
-      SELECT
-        t.id,
-        t.assigned_to
-      FROM tasks t
-      JOIN projects p ON p.id = t.project_id
-      WHERE t.id = $2
-        AND t.project_id = $3
-        AND p.workspace_id = $4
-      FOR UPDATE OF t
-    )
-    UPDATE tasks t
-    SET assigned_to = $1
-    FROM projects p, previous_assignment old
-    WHERE t.id = old.id
-      AND p.id = t.project_id
-      AND p.workspace_id = $4
-    AND old.assigned_to IS DISTINCT FROM $1
-    AND EXISTS (
-      SELECT 1
-      FROM workspace_members wm
-      WHERE wm.workspace_id = p.workspace_id
-        AND wm.user_id = $1
-        AND wm.role IN ('admin', 'member')
-  )
-RETURNING
-  t.id,
-  t.title,
-  old.assigned_to AS previous_assignee_id
-
-      `,
-      [assigneeId, taskId, projectId, workspace.id],
-    );
-
-    if (result.rows.length === 0) {
-      const existingTask = await query(
-        `
-          SELECT t.id, t.assigned_to
+        WITH target_task AS (
+          SELECT t.id, t.title
           FROM tasks t
           JOIN projects p ON p.id = t.project_id
           WHERE t.id = $1
             AND t.project_id = $2
             AND p.workspace_id = $3
-        `,
-        [taskId, projectId, workspace.id],
-      );
+          FOR UPDATE OF t
+        ),
+        eligible_assignees AS (
+          SELECT wm.user_id
+          FROM workspace_members wm
+          WHERE wm.workspace_id = $3
+            AND wm.user_id = ANY($4::UUID[])
+            AND wm.role IN ('admin', 'member')
+        ),
+        inserted_assignments AS (
+          INSERT INTO task_assignees (task_id, user_id)
+SELECT target_task.id, eligible.user_id
+FROM target_task
+CROSS JOIN eligible_assignees eligible
+WHERE (
+  SELECT COUNT(*)
+  FROM eligible_assignees
+) = cardinality($4::UUID[])
+ON CONFLICT (task_id, user_id) DO NOTHING
+RETURNING user_id
+        )
+        SELECT
+          target_task.id,
+          target_task.title,
+          COALESCE(
+            array_agg(inserted_assignments.user_id)
+              FILTER (WHERE inserted_assignments.user_id IS NOT NULL),
+            ARRAY[]::UUID[]
+          ) AS newly_assigned_ids,
+          (
+            SELECT COUNT(*)
+            FROM eligible_assignees
+          ) AS eligible_count
+        FROM target_task
+        LEFT JOIN inserted_assignments ON TRUE
+        GROUP BY target_task.id, target_task.title
+      `,
+      [taskId, projectId, workspace.id, uniqueAssigneeIds],
+    );
 
-      if (existingTask.rows.length === 0) {
-        return {
-          success: false,
-          message: "Task not found.",
-        };
-      }
-
-      if (existingTask.rows[0].assigned_to === assigneeId) {
-        return {
-          success: true,
-          message: "This task is already assigned to that member.",
-        };
-      }
-
+    if (result.rows.length === 0) {
       return {
         success: false,
-        message: "Eligible workspace member not found.",
+        message: "Task not found.",
       };
     }
 
-    const previousAssigneeId = result.rows[0].previous_assignee_id;
+    const task = result.rows[0];
 
-if (assigneeId !== user.id) {
-  try {
-    await createNotification({
-      userId: assigneeId,
-      workspaceId: workspace.id,
-      actorId: user.id,
-      notificationType: "task.assigned",
-      title: "Task assigned to you",
-      message: `You have been assigned the task "${result.rows[0].title}".`,
-      entityType: "task",
-      entityId: String(result.rows[0].id),
-      link: `/projects/${projectId}/tasks/${taskId}`,
-    });
-  } catch (error) {
-    console.error("New assignee notification error:", error);
-  }
-}
+    if (Number(task.eligible_count) !== uniqueAssigneeIds.length) {
+      return {
+        success: false,
+        message: "One or more selected members are not eligible.",
+      };
+    }
 
-if (previousAssigneeId && previousAssigneeId !== user.id) {
-  try {
-    await createNotification({
-      userId: previousAssigneeId,
-      workspaceId: workspace.id,
-      actorId: user.id,
-      notificationType: "task.reassigned",
-      title: "Task reassigned",
-      message: `The task "${result.rows[0].title}" has been reassigned to another workspace member.`,
-      entityType: "task",
-      entityId: String(result.rows[0].id),
-      link: `/projects/${projectId}/tasks/${taskId}`,
-    });
-  } catch (error) {
-    console.error("Previous assignee notification error:", error);
-  }
-}
+    for (const assigneeId of task.newly_assigned_ids) {
+      if (assigneeId === user.id) continue;
+
+      try {
+        await createNotification({
+          userId: assigneeId,
+          workspaceId: workspace.id,
+          actorId: user.id,
+          notificationType: "task.assigned",
+          title: "Task assigned to you",
+          message: `You have been assigned the task "${task.title}".`,
+          entityType: "task",
+          entityId: String(task.id),
+          link: `/projects/${projectId}/tasks/${taskId}`,
+        });
+      } catch (error) {
+        console.error("New assignee notification error:", error);
+      }
+    }
 
     updateTag("tasks");
     updateTag(`task-${taskId}`);
     updateTag(`project-${projectId}`);
     updateTag(`workspace-${workspace.id}-tasks`);
+    updateTag(`workspace-${workspace.id}-stats`);
 
     return {
       success: true,
-      message: "Task assigned successfully!",
+      message: "Task assignees updated successfully!",
     };
   } catch (error) {
     console.error("Assign task error:", error);
@@ -698,3 +693,4 @@ if (previousAssigneeId && previousAssigneeId !== user.id) {
     };
   }
 }
+

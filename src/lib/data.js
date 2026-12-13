@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { query } from "@/lib/db";
 import { requireWorkspace } from "@/lib/auth/require-workspace";
+import { getDownloadUrl } from "@/lib/storage/get-download-url";
 
 
 export async function getRecentProjects() {
@@ -109,7 +110,22 @@ async function getCachedTasksByProjectId(projectId, workspaceId) {
         t.description,
         t.priority,
         t.status,
-        t.created_at
+        t.created_at,
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'user_id', ta.user_id,
+                'avatar_storage_key', mp.avatar_storage_key
+              )
+            )
+            FROM task_assignees ta
+            LEFT JOIN member_profiles mp
+              ON mp.user_id = ta.user_id
+            WHERE ta.task_id = t.id
+          ),
+          '[]'::JSON
+        ) AS assigned_members
       FROM tasks t
       JOIN projects p ON p.id = t.project_id
       WHERE t.project_id = $1
@@ -169,7 +185,22 @@ export async function getFilteredTasks({
       )
       SELECT
         paginated_tasks.*,
-        total_count.total_tasks
+        total_count.total_tasks,
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'user_id', ta.user_id,
+                'avatar_storage_key', mp.avatar_storage_key
+              )
+            )
+            FROM task_assignees ta
+            LEFT JOIN member_profiles mp
+              ON mp.user_id = ta.user_id
+            WHERE ta.task_id = paginated_tasks.id
+          ),
+          '[]'::JSON
+        ) AS assigned_members
       FROM total_count
       LEFT JOIN paginated_tasks ON TRUE
       ORDER BY paginated_tasks.created_at DESC
@@ -206,6 +237,7 @@ export async function getTaskById(taskId) {
   return getCachedTaskById(taskId, workspace.id);
 }
 
+
 async function getCachedTaskById(taskId, workspaceId) {
   "use cache";
 
@@ -229,9 +261,23 @@ async function getCachedTaskById(taskId, workspaceId) {
         t.description,
         t.priority,
         t.status,
-        t.assigned_to,
         t.created_at,
-        t.due_date
+        t.due_date,
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'user_id', ta.user_id,
+                'avatar_storage_key', mp.avatar_storage_key
+              )
+            )
+            FROM task_assignees ta
+            LEFT JOIN member_profiles mp
+              ON mp.user_id = ta.user_id
+            WHERE ta.task_id = t.id
+          ),
+          '[]'::JSON
+        ) AS assigned_members
       FROM tasks t
       JOIN projects p ON p.id = t.project_id
       WHERE t.id = $1
@@ -240,8 +286,39 @@ async function getCachedTaskById(taskId, workspaceId) {
     [taskId, workspaceId]
   );
 
-  return result.rows[0] ?? null;
+  const task = result.rows[0];
+
+  if (!task) {
+    return null;
+  }
+
+  const assignedMembers = await Promise.all(
+    task.assigned_members.map(async (member) => {
+      let avatarUrl = null;
+
+      if (member.avatar_storage_key) {
+        try {
+          avatarUrl = await getDownloadUrl(
+            member.avatar_storage_key
+          );
+        } catch {
+          avatarUrl = null;
+        }
+      }
+
+      return {
+        ...member,
+        avatar_url: avatarUrl,
+      };
+    })
+  );
+
+  return {
+    ...task,
+    assigned_members: assignedMembers,
+  };
 }
+
 
 export async function getDashboardStats() {
   const workspace = await requireWorkspace();
@@ -377,6 +454,46 @@ export async function getProjects({
           END AS progress
         FROM project_counts
       ),
+      project_assignees AS (
+  SELECT DISTINCT
+    t.project_id,
+    ta.user_id
+  FROM tasks t
+  INNER JOIN projects p ON p.id = t.project_id
+  INNER JOIN task_assignees ta ON ta.task_id = t.id
+  WHERE p.workspace_id = $1
+),
+      project_member_data AS (
+        SELECT
+          pa.project_id,
+          COUNT(*)::INTEGER AS assigned_members_count,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'user_id', members.user_id,
+                  'avatar_storage_key', members.avatar_storage_key
+                )
+              )
+              FROM (
+                SELECT
+                  pa2.user_id,
+                  mp.avatar_storage_key
+                FROM project_assignees pa2
+                INNER JOIN member_profiles mp
+                  ON mp.user_id = pa2.user_id
+                WHERE
+                  pa2.project_id = pa.project_id
+                  AND mp.avatar_storage_key IS NOT NULL
+                ORDER BY pa2.user_id
+                LIMIT 4
+              ) members
+            ),
+            '[]'::JSON
+          ) AS assigned_members
+        FROM project_assignees pa
+        GROUP BY pa.project_id
+      ),
       filtered_projects AS (
         SELECT *
         FROM projects_with_status
@@ -397,9 +514,19 @@ export async function getProjects({
       )
       SELECT
         paginated_projects.*,
-        total_count.total_projects
+        total_count.total_projects,
+        COALESCE(
+          project_member_data.assigned_members_count,
+          0
+        ) AS assigned_members_count,
+        COALESCE(
+          project_member_data.assigned_members,
+          '[]'::JSON
+        ) AS assigned_members
       FROM total_count
       LEFT JOIN paginated_projects ON TRUE
+      LEFT JOIN project_member_data
+        ON project_member_data.project_id = paginated_projects.id
       ORDER BY paginated_projects.created_at DESC
     `,
     [workspace.id, search.trim(), status, pageSize, offset]
@@ -411,8 +538,35 @@ export async function getProjects({
     .filter((project) => project.id !== null)
     .map(({ total_projects, ...project }) => project);
 
+  const projectsWithAvatars = await Promise.all(
+    projects.map(async (project) => {
+      const assignedMembers = await Promise.all(
+        project.assigned_members.map(async (member) => {
+          try {
+            return {
+              ...member,
+              avatar_url: await getDownloadUrl(
+                member.avatar_storage_key
+              ),
+            };
+          } catch {
+            return {
+              ...member,
+              avatar_url: null,
+            };
+          }
+        })
+      );
+
+      return {
+        ...project,
+        assigned_members: assignedMembers,
+      };
+    })
+  );
+
   return {
-    projects,
+    projects: projectsWithAvatars,
     totalProjects,
     totalPages: Math.ceil(totalProjects / pageSize),
     currentPage,

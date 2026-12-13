@@ -32,6 +32,7 @@ const navigation = [
     label: "Invitations",
     href: "/invitations",
     icon: Mail,
+    allowedRoles: ["owner", "admin"],
   },
   {
     label: "Analytics",
@@ -45,8 +46,14 @@ const navigation = [
   },
 ];
 
-export default function NavLinks() {
+export default function NavLinks({ role }) {
   const pathname = usePathname();
+
+  const visibleNavigation = navigation.filter((item) => {
+    if (!item.allowedRoles) return true;
+
+    return item.allowedRoles.includes(role);
+  });
 
   return (
     <nav className="flex-1 space-y-1 px-3 py-5">
@@ -54,7 +61,7 @@ export default function NavLinks() {
         Workspace
       </p>
 
-      {navigation.map((item) => {
+      {visibleNavigation.map((item) => {
         const Icon = item.icon;
 
         const isActive =

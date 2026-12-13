@@ -6,7 +6,11 @@ export async function getWorkspaceMembers(
   search = "",
   role = "all"
 ) {
-  const workspace = await requireWorkspaceRole(["owner", "admin"]);
+  const workspace = await requireWorkspaceRole([
+  "owner",
+  "admin",
+  "member",
+]);
 
   const searchTerm = search.trim();
 
@@ -49,11 +53,17 @@ export async function getWorkspaceMembers(
         wm.user_id,
         u.name,
         u.email,
+        u.image,
+        u."createdAt" AS account_created_at,
         wm.role,
-        wm.joined_at
+        wm.joined_at,
+        mp.bio,
+        mp.avatar_storage_key
       FROM workspace_members wm
       JOIN neon_auth."user" u
         ON u.id = wm.user_id
+      LEFT JOIN public.member_profiles mp
+        ON mp.user_id = wm.user_id
       WHERE wm.workspace_id = $1
         AND (
           $2 = ''
