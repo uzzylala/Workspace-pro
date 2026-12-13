@@ -11,9 +11,9 @@ export async function getTaskCommentRecipients(taskId, workspaceId, actorId) {
 
         UNION
 
-        SELECT t.assigned_to AS user_id
-        FROM tasks t
-        WHERE t.id = $1
+SELECT ta.user_id
+FROM task_assignees ta
+WHERE ta.task_id = $1
 
         UNION
 

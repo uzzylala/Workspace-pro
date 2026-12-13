@@ -17,7 +17,6 @@ import TaskStatusChart from "@/components/charts/task-status-chart";
 import TaskCompletionTrendChart from "@/components/charts/task-completion-trend-chart";
 import TeamProductivityChart from "@/components/charts/team-productivity-chart";
 
-
 const statusStyles = {
   Pending: "bg-amber-500",
   "In Progress": "bg-blue-500",
@@ -86,18 +85,14 @@ export default async function AnalyticsPage() {
         </div>
 
         <div className="rounded-xl border border-red-200 bg-white p-5 shadow-sm">
-  <p className="text-sm font-medium text-slate-500">
-    Overdue Tasks
-  </p>
+          <p className="text-sm font-medium text-slate-500">Overdue Tasks</p>
 
-  <p className="mt-2 text-3xl font-bold text-red-600">
-    {overdueTasks}
-  </p>
+          <p className="mt-2 text-3xl font-bold text-red-600">{overdueTasks}</p>
 
-  <p className="mt-1 text-xs text-slate-500">
-    Uncompleted tasks past their due date
-  </p>
-</div>
+          <p className="mt-1 text-xs text-slate-500">
+            Uncompleted tasks past their due date
+          </p>
+        </div>
       </section>
       {/* task status breakdown */}
       {/* <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -148,7 +143,7 @@ export default async function AnalyticsPage() {
         </div>
       </section> */}
       <section>
-       <TaskStatusChart data={taskStatuses} />
+        <TaskStatusChart data={taskStatuses} />
       </section>
       {/* Project Completion */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -295,64 +290,68 @@ export default async function AnalyticsPage() {
         </div>
       </section>
 
-<section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-  <div className="mb-5">
-    <h2 className="text-lg font-semibold text-slate-900">
-      Overdue Tasks
-    </h2>
-    <p className="mt-1 text-sm text-slate-500">
-      Tasks that have passed their due dates and are not yet completed.
-    </p>
-  </div>
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-5">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Overdue Tasks
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Tasks that have passed their due dates and are not yet completed.
+          </p>
+        </div>
 
-  {overdueTasksList.length === 0 ? (
-    <p className="py-8 text-center text-sm text-slate-500">
-      No overdue tasks. Great work!
-    </p>
-  ) : (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b border-slate-200 text-slate-500">
-            <th className="px-4 py-3 font-medium">Task</th>
-            <th className="px-4 py-3 font-medium">Project</th>
-            <th className="px-4 py-3 font-medium">Assigned To</th>
-            <th className="px-4 py-3 font-medium">Due Date</th>
-            <th className="px-4 py-3 font-medium">Status</th>
-          </tr>
-        </thead>
+        {overdueTasksList.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            No overdue tasks. Great work!
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="px-4 py-3 font-medium">Task</th>
+                  <th className="px-4 py-3 font-medium">Project</th>
+                  <th className="px-4 py-3 font-medium">Assigned To</th>
+                  <th className="px-4 py-3 font-medium">Due Date</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
 
-        <tbody className="divide-y divide-slate-100">
-          {overdueTasksList.map((task) => (
-            <tr key={task.id}>
-              <td className="px-4 py-3 font-medium text-slate-900">
-                {task.title}
-              </td>
+              <tbody className="divide-y divide-slate-100">
+                {overdueTasksList.map((task) => (
+                  <tr key={task.id}>
+                    <td className="px-4 py-3 font-medium text-slate-900">
+                      {task.title}
+                    </td>
 
-              <td className="px-4 py-3 text-slate-600">
-                {task.project_name}
-              </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {task.project_name}
+                    </td>
 
-              <td className="px-4 py-3 text-slate-600">
-                {task.assigned_to_name || "Unassigned"}
-              </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {task.assigned_members.length > 0
+                        ? task.assigned_members
+                            .map((member) => member.name)
+                            .join(", ")
+                        : "Unassigned"}
+                    </td>
 
-              <td className="px-4 py-3 whitespace-nowrap text-red-600">
-                {new Date(task.due_date).toLocaleDateString("en-GB")}
-              </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-red-600">
+                      {new Date(task.due_date).toLocaleDateString("en-GB")}
+                    </td>
 
-              <td className="px-4 py-3">
-                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-                  {task.status}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )}
-</section>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
+                        {task.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Team Productivity */}
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -514,8 +513,8 @@ export default async function AnalyticsPage() {
         )}
       </section> */}
       <section>
-  <TaskCompletionTrendChart data={taskCompletionTrends} />
-</section>
+        <TaskCompletionTrendChart data={taskCompletionTrends} />
+      </section>
       <section>
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-slate-900">
@@ -580,81 +579,82 @@ export default async function AnalyticsPage() {
         </div>
       </section>
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-  <div className="border-b border-slate-200 p-6">
-    <h2 className="text-lg font-semibold text-slate-900">
-      Member Engagement
-    </h2>
+        <div className="border-b border-slate-200 p-6">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Member Engagement
+          </h2>
 
-    <p className="mt-1 text-sm text-slate-500">
-      Compare how workspace members contribute to discussions and project work.
-    </p>
-  </div>
+          <p className="mt-1 text-sm text-slate-500">
+            Compare how workspace members contribute to discussions and project
+            work.
+          </p>
+        </div>
 
-  <div className="overflow-x-auto">
-    <table className="w-full text-left text-sm">
-      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-        <tr>
-          <th className="px-6 py-4 font-medium">Team Member</th>
-          <th className="px-6 py-4 font-medium">Comments</th>
-          <th className="px-6 py-4 font-medium">Tasks Created</th>
-          <th className="px-6 py-4 font-medium">Tasks Updated</th>
-          <th className="px-6 py-4 font-medium">Files Attached</th>
-          <th className="px-6 py-4 font-medium">Last Activity</th>
-        </tr>
-      </thead>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-6 py-4 font-medium">Team Member</th>
+                <th className="px-6 py-4 font-medium">Comments</th>
+                <th className="px-6 py-4 font-medium">Tasks Created</th>
+                <th className="px-6 py-4 font-medium">Tasks Updated</th>
+                <th className="px-6 py-4 font-medium">Files Attached</th>
+                <th className="px-6 py-4 font-medium">Last Activity</th>
+              </tr>
+            </thead>
 
-      <tbody className="divide-y divide-slate-100">
-        {memberEngagement.map((member) => (
-          <tr key={member.user_id} className="hover:bg-slate-50">
-            <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
-              {member.name || "Unnamed member"}
-            </td>
+            <tbody className="divide-y divide-slate-100">
+              {memberEngagement.map((member) => (
+                <tr key={member.user_id} className="hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
+                    {member.name || "Unnamed member"}
+                  </td>
 
-            <td className="px-6 py-4 text-slate-600">
-              {member.comments_posted}
-            </td>
+                  <td className="px-6 py-4 text-slate-600">
+                    {member.comments_posted}
+                  </td>
 
-            <td className="px-6 py-4 text-slate-600">
-              {member.tasks_created}
-            </td>
+                  <td className="px-6 py-4 text-slate-600">
+                    {member.tasks_created}
+                  </td>
 
-            <td className="px-6 py-4 text-slate-600">
-              {member.tasks_updated}
-            </td>
+                  <td className="px-6 py-4 text-slate-600">
+                    {member.tasks_updated}
+                  </td>
 
-            <td className="px-6 py-4 text-slate-600">
-              {member.files_attached}
-            </td>
+                  <td className="px-6 py-4 text-slate-600">
+                    {member.files_attached}
+                  </td>
 
-            <td className="whitespace-nowrap px-6 py-4 text-slate-500">
-              {member.last_activity
-                ? new Date(member.last_activity).toLocaleDateString(
-                    "en-GB",
-                    {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    }
-                  )
-                : "No activity"}
-            </td>
-          </tr>
-        ))}
+                  <td className="whitespace-nowrap px-6 py-4 text-slate-500">
+                    {member.last_activity
+                      ? new Date(member.last_activity).toLocaleDateString(
+                          "en-GB",
+                          {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          },
+                        )
+                      : "No activity"}
+                  </td>
+                </tr>
+              ))}
 
-        {memberEngagement.length === 0 && (
-          <tr>
-            <td
-              colSpan={6}
-              className="px-6 py-10 text-center text-slate-500"
-            >
-              No member engagement data available yet.
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  </div>
-</section>
+              {memberEngagement.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-10 text-center text-slate-500"
+                  >
+                    No member engagement data available yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

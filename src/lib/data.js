@@ -237,7 +237,6 @@ export async function getTaskById(taskId) {
   return getCachedTaskById(taskId, workspace.id);
 }
 
-
 async function getCachedTaskById(taskId, workspaceId) {
   "use cache";
 
@@ -318,7 +317,6 @@ async function getCachedTaskById(taskId, workspaceId) {
     assigned_members: assignedMembers,
   };
 }
-
 
 export async function getDashboardStats() {
   const workspace = await requireWorkspace();
@@ -455,14 +453,16 @@ export async function getProjects({
         FROM project_counts
       ),
       project_assignees AS (
-  SELECT DISTINCT
-    t.project_id,
-    ta.user_id
-  FROM tasks t
-  INNER JOIN projects p ON p.id = t.project_id
-  INNER JOIN task_assignees ta ON ta.task_id = t.id
-  WHERE p.workspace_id = $1
-),
+        SELECT DISTINCT
+          t.project_id,
+          ta.user_id
+        FROM tasks t
+        INNER JOIN projects p
+          ON p.id = t.project_id
+        INNER JOIN task_assignees ta
+          ON ta.task_id = t.id
+        WHERE p.workspace_id = $1
+      ),
       project_member_data AS (
         SELECT
           pa.project_id,
@@ -472,19 +472,21 @@ export async function getProjects({
               SELECT json_agg(
                 json_build_object(
                   'user_id', members.user_id,
+                  'name', members.name,
                   'avatar_storage_key', members.avatar_storage_key
                 )
               )
               FROM (
                 SELECT
                   pa2.user_id,
+                  COALESCE(u.name, u.email) AS name,
                   mp.avatar_storage_key
                 FROM project_assignees pa2
-                INNER JOIN member_profiles mp
+                LEFT JOIN member_profiles mp
                   ON mp.user_id = pa2.user_id
-                WHERE
-                  pa2.project_id = pa.project_id
-                  AND mp.avatar_storage_key IS NOT NULL
+                LEFT JOIN neon_auth."user" u
+                  ON u.id = pa2.user_id
+                WHERE pa2.project_id = pa.project_id
                 ORDER BY pa2.user_id
                 LIMIT 4
               ) members
@@ -542,6 +544,13 @@ export async function getProjects({
     projects.map(async (project) => {
       const assignedMembers = await Promise.all(
         project.assigned_members.map(async (member) => {
+          if (!member.avatar_storage_key) {
+            return {
+              ...member,
+              avatar_url: null,
+            };
+          }
+
           try {
             return {
               ...member,
@@ -755,8 +764,11 @@ async function getCachedTeamProductivity(workspaceId) {
       JOIN neon_auth."user" u
         ON u.id = wm.user_id
 
-      LEFT JOIN tasks t
-  ON t.assigned_to = wm.user_id
+      LEFT JOIN task_assignees ta
+  ON ta.user_id = wm.user_id
+
+LEFT JOIN tasks t
+  ON t.id = ta.task_id
   AND t.project_id IN (
     SELECT p.id
     FROM projects p
@@ -986,12 +998,24 @@ export async function getOverdueTasksList() {
         t.due_date,
         t.status,
         p.name AS project_name,
-        u.name AS assigned_to_name
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'user_id', ta.user_id,
+                'name', u.name
+              )
+            )
+            FROM task_assignees ta
+            JOIN neon_auth."user" u
+              ON u.id = ta.user_id
+            WHERE ta.task_id = t.id
+          ),
+          '[]'::JSON
+        ) AS assigned_members
       FROM tasks t
       JOIN projects p
         ON p.id = t.project_id
-      LEFT JOIN neon_auth."user" u
-        ON u.id = t.assigned_to
       WHERE p.workspace_id = $1
         AND t.due_date < CURRENT_DATE
         AND t.status <> 'Completed'

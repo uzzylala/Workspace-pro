@@ -86,6 +86,17 @@ export default function ProjectResults({ initialData }) {
 
   const end = Math.min(currentPage * pageSize, totalProjects);
 
+  function getInitials(name) {
+  if (!name) return "?";
+
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
   return (
     <div aria-busy={isLoading}>
       {error && (
@@ -164,9 +175,9 @@ export default function ProjectResults({ initialData }) {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-slate-500">
-              ?
-            </div>
+            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-slate-600">
+  {getInitials(member.name)}
+</div>
           )}
         </div>
       ))}

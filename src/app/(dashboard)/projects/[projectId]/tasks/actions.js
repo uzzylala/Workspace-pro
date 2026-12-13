@@ -355,66 +355,41 @@ export async function updateTaskStatus(previousState, formData) {
     return { success: false, message: "You must be signed in." };
   }
 
-  const taskResult = await query(
-    `
-    SELECT t.status
-    FROM tasks t
-    JOIN projects p ON p.id = t.project_id
-    WHERE t.id = $1
-      AND t.project_id = $2
-      AND p.workspace_id = $3
-      AND (
-  $4 IN ('owner', 'admin')
-  OR (
-    $4 = 'member'
-    AND EXISTS (
-      SELECT 1
-      FROM task_assignees ta
-      WHERE ta.task_id = t.id
-        AND ta.user_id = $5
-    )
-  )
-)
-      )
-    LIMIT 1
-  `,
-    [taskId, projectId, workspace.id, workspace.role, user.id],
-  );
-
-  if (taskResult.rows.length === 0) {
-    return {
-      success: false,
-      message: "Task not found or you do not have permission to update it.",
-    };
-  }
-
-  const previousStatus = taskResult.rows[0].status;
-
-  if (previousStatus !== status) {
-    try {
-      await createActivity({
-        workspaceId: workspace.id,
-        actorId: user.id,
-        activityType: "task.status_updated",
-        entityType: "task",
-        entityId: taskId,
-        description: `Changed task status from ${previousStatus} to ${status}`,
-        metadata: {
-          projectId,
-          previousStatus,
-          newStatus: status,
-        },
-      });
-    } catch (error) {
-      console.error("Task status activity logging error:", error);
-    }
-  }
-
-  if (!user) {
-    return { success: false, message: "You must be signed in." };
-  }
-
   try {
+    const taskResult = await query(
+      `
+        SELECT t.status
+        FROM tasks t
+        JOIN projects p ON p.id = t.project_id
+        WHERE t.id = $1
+          AND t.project_id = $2
+          AND p.workspace_id = $3
+          AND (
+            $4 IN ('owner', 'admin')
+            OR (
+              $4 = 'member'
+              AND EXISTS (
+                SELECT 1
+                FROM task_assignees ta
+                WHERE ta.task_id = t.id
+                  AND ta.user_id = $5
+              )
+            )
+          )
+        LIMIT 1
+      `,
+      [taskId, projectId, workspace.id, workspace.role, user.id]
+    );
+
+    if (taskResult.rows.length === 0) {
+      return {
+        success: false,
+        message: "Task not found or you do not have permission to update it.",
+      };
+    }
+
+    const previousStatus = taskResult.rows[0].status;
+
     const result = await query(
       `
         UPDATE tasks t
@@ -425,20 +400,20 @@ export async function updateTaskStatus(previousState, formData) {
           AND p.id = t.project_id
           AND p.workspace_id = $4
           AND (
-  $5 IN ('owner', 'admin')
-  OR (
-    $5 = 'member'
-    AND EXISTS (
-      SELECT 1
-      FROM task_assignees ta
-      WHERE ta.task_id = t.id
-        AND ta.user_id = $6
-    )
-  )
-)
+            $5 IN ('owner', 'admin')
+            OR (
+              $5 = 'member'
+              AND EXISTS (
+                SELECT 1
+                FROM task_assignees ta
+                WHERE ta.task_id = t.id
+                  AND ta.user_id = $6
+              )
+            )
+          )
         RETURNING t.id
       `,
-      [status, taskId, projectId, workspace.id, workspace.role, user.id],
+      [status, taskId, projectId, workspace.id, workspace.role, user.id]
     );
 
     if (result.rows.length === 0) {
@@ -448,13 +423,36 @@ export async function updateTaskStatus(previousState, formData) {
       };
     }
 
+    if (previousStatus !== status) {
+      try {
+        await createActivity({
+          workspaceId: workspace.id,
+          actorId: user.id,
+          activityType: "task.status_updated",
+          entityType: "task",
+          entityId: taskId,
+          description: `Changed task status from ${previousStatus} to ${status}`,
+          metadata: {
+            projectId,
+            previousStatus,
+            newStatus: status,
+          },
+        });
+      } catch (error) {
+        console.error("Task status activity logging error:", error);
+      }
+    }
+
     updateTag("tasks");
     updateTag(`task-${taskId}`);
     updateTag(`project-${projectId}`);
     updateTag(`workspace-${workspace.id}-tasks`);
     updateTag(`workspace-${workspace.id}-stats`);
 
-    return { success: true, message: "Task status updated successfully!" };
+    return {
+      success: true,
+      message: "Task status updated successfully!",
+    };
   } catch (error) {
     console.error("Update task status error:", error);
 
@@ -464,6 +462,7 @@ export async function updateTaskStatus(previousState, formData) {
     };
   }
 }
+
 
 export async function deleteTask(previousState, formData) {
   const taskId = formData.get("taskId");
@@ -543,6 +542,7 @@ export async function deleteTask(previousState, formData) {
   }
 }
 
+
 export async function assignTask(previousState, formData) {
   const taskId = formData.get("taskId");
   const projectId = formData.get("projectId");
@@ -566,13 +566,10 @@ export async function assignTask(previousState, formData) {
   const uuidRegex =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  if (
-    assigneeIds.length === 0 ||
-    assigneeIds.some((id) => !uuidRegex.test(id))
-  ) {
+  if (assigneeIds.some((id) => !uuidRegex.test(id))) {
     return {
       success: false,
-      message: "Please select at least one valid assignee.",
+      message: "One or more selected assignees are invalid.",
     };
   }
 
@@ -607,24 +604,37 @@ export async function assignTask(previousState, formData) {
             AND wm.user_id = ANY($4::UUID[])
             AND wm.role IN ('admin', 'member')
         ),
+        valid_selection AS (
+          SELECT
+            COUNT(*) = cardinality($4::UUID[]) AS is_valid
+          FROM eligible_assignees
+        ),
+        deleted_assignments AS (
+          DELETE FROM task_assignees ta
+          USING target_task, valid_selection
+          WHERE ta.task_id = target_task.id
+            AND valid_selection.is_valid
+            AND NOT (ta.user_id = ANY($4::UUID[]))
+          RETURNING ta.user_id
+        ),
         inserted_assignments AS (
           INSERT INTO task_assignees (task_id, user_id)
-SELECT target_task.id, eligible.user_id
-FROM target_task
-CROSS JOIN eligible_assignees eligible
-WHERE (
-  SELECT COUNT(*)
-  FROM eligible_assignees
-) = cardinality($4::UUID[])
-ON CONFLICT (task_id, user_id) DO NOTHING
-RETURNING user_id
+          SELECT target_task.id, eligible.user_id
+          FROM target_task
+          CROSS JOIN eligible_assignees eligible
+          CROSS JOIN valid_selection
+          WHERE valid_selection.is_valid
+          ON CONFLICT (task_id, user_id) DO NOTHING
+          RETURNING user_id
         )
         SELECT
           target_task.id,
           target_task.title,
           COALESCE(
             array_agg(inserted_assignments.user_id)
-              FILTER (WHERE inserted_assignments.user_id IS NOT NULL),
+              FILTER (
+                WHERE inserted_assignments.user_id IS NOT NULL
+              ),
             ARRAY[]::UUID[]
           ) AS newly_assigned_ids,
           (
@@ -635,7 +645,7 @@ RETURNING user_id
         LEFT JOIN inserted_assignments ON TRUE
         GROUP BY target_task.id, target_task.title
       `,
-      [taskId, projectId, workspace.id, uniqueAssigneeIds],
+      [taskId, projectId, workspace.id, uniqueAssigneeIds]
     );
 
     if (result.rows.length === 0) {
@@ -693,4 +703,5 @@ RETURNING user_id
     };
   }
 }
+
 

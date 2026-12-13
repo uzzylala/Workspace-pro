@@ -26,7 +26,12 @@ export async function getMemberTaskStats(userId) {
         ON p.id = t.project_id
 
       WHERE p.workspace_id = $1
-        AND t.assigned_to = $2
+        AND EXISTS (
+  SELECT 1
+  FROM task_assignees ta
+  WHERE ta.task_id = t.id
+    AND ta.user_id = $2
+)
     `,
     [workspace.id, userId]
   );
