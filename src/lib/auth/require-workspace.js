@@ -6,7 +6,7 @@ export async function requireWorkspace() {
   const workspace = await getDefaultWorkspace();
 
   if (!workspace) {
-    redirect("/dashboard");
+    redirect("/welcome");
   }
 
   return workspace;

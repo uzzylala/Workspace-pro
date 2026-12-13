@@ -20,12 +20,14 @@ async function SignInContent({ searchParams }) {
 
   const requestedReturnTo = params?.returnTo;
 
+  // Preserve invitation redirects.
+  // All normal sign-ins go through workspace routing.
   const returnTo =
     typeof requestedReturnTo === "string" &&
     requestedReturnTo.startsWith("/invitations/") &&
     !requestedReturnTo.startsWith("//")
       ? requestedReturnTo
-      : "/dashboard";
+      : "/workspace-entry";
 
   const { data: session } = await auth.getSession();
 
