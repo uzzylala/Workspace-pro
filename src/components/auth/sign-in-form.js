@@ -105,6 +105,15 @@ router.refresh();
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+
+          <div className="mt-2 text-right">
+            <Link
+              href="/auth/forgot-password"
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </div>
 
         {error && (

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { Loader2 } from "lucide-react";
 
 import { loadMoreActivities } from "@/app/(dashboard)/activity/actions";
 import { formatRelativeTime } from "@/lib/activity/format-relative-time";
@@ -15,6 +16,13 @@ export default function ActivityList({
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setActivities(initialActivities);
+    setHasMore(initialHasMore);
+    setPage(1);
+    setError("");
+  }, [initialActivities, initialHasMore]);
 
   const displayedActivities = compact
     ? activities.slice(0, 5)
@@ -60,7 +68,7 @@ export default function ActivityList({
           {displayedActivities.map((activity) => (
             <div
               key={activity.id}
-              className={`flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between ${
+              className={`motion-fade-up flex flex-col gap-2 py-5 transition-colors hover:bg-slate-50/60 sm:flex-row sm:items-start sm:justify-between ${
                 compact ? "sm:gap-3" : ""
               }`}
             >
@@ -100,9 +108,13 @@ export default function ActivityList({
             type="button"
             onClick={handleLoadMore}
             disabled={isPending}
-            className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            aria-busy={isPending}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition duration-150 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
           >
-            {isPending ? "Loading..." : "Load more"}
+            {isPending && (
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            )}
+            <span>{isPending ? "Loading..." : "Load more"}</span>
           </button>
         </div>
       )}

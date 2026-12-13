@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 
 import Sidebar from "./sidebar";
+import WorkspaceMenu from "./workspace-menu";
 import Topbar from "./topbar";
 
 import { getCurrentUser } from "@/lib/auth/get-current-user";
@@ -39,17 +41,23 @@ export default async function DashboardShell({ children }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex h-dvh overflow-hidden bg-slate-50">
       <Sidebar />
 
-      <div className="flex h-screen min-w-0 flex-1 flex-col lg:ml-64">
+      <div className="flex h-dvh min-w-0 flex-1 flex-col lg:ml-64">
         <Topbar
+          key={workspace?.id}
+          workspaceMenu={
+            <Suspense fallback={<div className="h-16 animate-pulse rounded-lg bg-slate-100" />}>
+              <WorkspaceMenu />
+            </Suspense>
+          }
           user={user}
           workspace={workspace}
           avatarUrl={avatarUrl}
         />
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-6 lg:p-8">
+        <main className="motion-fade-up min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

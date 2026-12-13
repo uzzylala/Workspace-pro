@@ -4,6 +4,7 @@ import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { createActivity } from "@/lib/activity/create-activity";
+import { updateTag } from "next/cache";
 
 export async function updateMemberRole(previousState, formData) {
   const workspace = await requireWorkspaceRole(["owner"]);
@@ -149,6 +150,10 @@ export async function removeWorkspaceMember(previousState, formData) {
       message: "Member not found or you do not have permission to remove them.",
     };
   }
+
+  updateTag("workspace-members");
+updateTag("workspaces");
+updateTag(`workspace-${workspace.id}`);
 
   try {
   await createActivity({

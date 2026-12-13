@@ -4,6 +4,9 @@ import { requireWorkspace } from "@/lib/auth/require-workspace";
 import { getDownloadUrl } from "@/lib/storage/get-download-url";
 
 import WorkspaceNameForm from "@/components/settings/workspace-name-form";
+import DangerZone from "@/components/settings/danger-zone";
+import ChangePasswordForm from "@/components/settings/change-password-form";
+import DeleteAccountForm from "@/components/settings/delete-account-form";
 
 export default async function SettingsPage() {
   await connection();
@@ -131,6 +134,17 @@ export default async function SettingsPage() {
           </div>
         </div>
       </section>
+
+      <ChangePasswordForm />
+
+      <DeleteAccountForm />
+
+      <DangerZone
+        key={workspace.id}
+        workspaceId={String(workspace.id)}
+        workspaceName={workspace.name}
+        role={workspace.role}
+      />
     </div>
   );
 }

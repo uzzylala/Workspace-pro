@@ -23,7 +23,7 @@ export default function DeleteProjectButton({ projectId }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+        className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition duration-150 hover:bg-red-50 active:scale-[0.98]"
       >
         <Trash2 size={16} />
         Delete Project
@@ -36,7 +36,7 @@ export default function DeleteProjectButton({ projectId }) {
             aria-modal="true"
             aria-labelledby="delete-project-title"
             aria-describedby="delete-project-description"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="motion-pop-in w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="mb-5 flex items-start justify-between">
               <div className="flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600">
@@ -94,7 +94,7 @@ export default function DeleteProjectButton({ projectId }) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition duration-150 hover:bg-red-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
               >
                 {isPending ? "Deleting..." : "Delete Project"}
               </button>

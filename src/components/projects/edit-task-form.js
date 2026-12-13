@@ -140,7 +140,7 @@ export default function EditTaskForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white transition duration-150 hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
         >
           {isPending ? "Saving..." : "Save Changes"}
         </button>

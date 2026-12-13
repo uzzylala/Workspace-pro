@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { query } from "@/lib/db";
@@ -47,6 +48,8 @@ export async function selectWorkspace(formData) {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
+
+  revalidatePath("/", "layout");
 
   redirect("/dashboard");
 }

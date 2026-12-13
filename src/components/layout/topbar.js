@@ -9,7 +9,7 @@ import TopbarUserMenu from "@/components/dashboard/topbar-user-menu";
 import NavLinks from "./nav-links";
 import { HelpCircle, Layers, Menu, X } from "lucide-react";
 
-export default function Topbar({ user, workspace, avatarUrl }) {
+export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const initials = user?.name
@@ -44,7 +44,7 @@ export default function Topbar({ user, workspace, avatarUrl }) {
           <button
             type="button"
             aria-label="Help"
-            className="text-slate-500 transition hover:text-slate-900"
+            className="hidden text-slate-500 transition hover:text-slate-900 sm:block"
           >
             <HelpCircle size={20} />
           </button>
@@ -99,18 +99,7 @@ export default function Topbar({ user, workspace, avatarUrl }) {
 
             {/* Workspace selector */}
             <div className="shrink-0 border-b border-slate-200 p-4">
-              <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-100 font-semibold text-indigo-700">
-                  A
-                </div>
-
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    Acme Studio
-                  </p>
-                  <p className="text-xs text-slate-500">Free workspace</p>
-                </div>
-              </div>
+              {workspaceMenu}
             </div>
 
             {/* Navigation */}
@@ -122,7 +111,7 @@ export default function Topbar({ user, workspace, avatarUrl }) {
                 }
               }}
             >
-              <NavLinks />
+              <NavLinks role={workspace?.role} />
             </div>
 
             {/* User section */}

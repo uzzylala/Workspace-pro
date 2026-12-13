@@ -1,0 +1,35 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import KanbanBoard from "@/components/projects/kanban-board";
+import { getProjectById, getTasksByProjectId } from "@/lib/data";
+
+export default function BoardPage({ params }) {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-500">Loading board...</p>}>
+      <Board params={params} />
+    </Suspense>
+  );
+}
+
+async function Board({ params }) {
+  const { projectId } = await params;
+  const project = await getProjectById(projectId);
+
+  if (!project) {
+    notFound();
+  }
+
+  const tasks = await getTasksByProjectId(projectId);
+
+  return (
+    <div className="space-y-4">
+      <Link href={`/projects/${projectId}`} className="text-sm font-medium text-indigo-600">
+        Back to project
+      </Link>
+      <h1 className="text-2xl font-bold text-slate-900">{project.name} board</h1>
+      <KanbanBoard projectId={projectId} tasks={tasks} />
+    </div>
+  );
+}

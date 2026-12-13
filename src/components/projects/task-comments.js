@@ -17,7 +17,7 @@ export default function TaskComments({
   const [deletingCommentId, setDeletingCommentId] = useState(null);
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-8">
+    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8">
       <div className="mb-6">
         <h2 className="text-xl font-bold text-slate-900">
           Comments & Discussions

@@ -10,6 +10,7 @@ import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
 import { getAssignableMembers } from "@/lib/auth/get-assignable-members";
 import TaskDetailsClient from "@/components/projects/task-details-client";
 import TaskComments from "@/components/projects/task-comments";
+import TaskExtras from "@/components/projects/task-extras";
 import TaskTimeline from "@/components/projects/task-timeline";
 import UnauthorizedTaskPage from "./unauthorized";
 
@@ -78,6 +79,10 @@ async function TaskDetailsContent({ params }) {
       />
 
       <TaskTimeline createdAt={task.created_at} dueDate={task.due_date} />
+
+      <Suspense fallback={null}>
+        <TaskExtras taskId={taskId} />
+      </Suspense>
 
       <TaskComments
         comments={comments}

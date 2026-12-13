@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 import { updateMemberRole } from "@/app/actions/team-actions";
 
@@ -14,8 +15,10 @@ export default function MemberRoleSelect({ member }) {
 
   function handleRoleChange(event) {
     const newRole = event.target.value;
+    const previousRole = role;
 
     setMessage("");
+    setRole(newRole);
 
     startTransition(async function () {
       const formData = new FormData();
@@ -26,11 +29,11 @@ export default function MemberRoleSelect({ member }) {
       const result = await updateMemberRole(null, formData);
 
       if (!result.success) {
+        setRole(previousRole);
         setMessage(result.message);
         return;
       }
 
-      setRole(newRole);
       setMessage(result.message);
 
       router.refresh();
@@ -50,8 +53,13 @@ export default function MemberRoleSelect({ member }) {
       </select>
 
       {isPending && (
-        <p className="text-xs text-slate-500">
-          Updating role...
+        <p
+          role="status"
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-500"
+        >
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+          <span>Updating role...</span>
         </p>
       )}
 

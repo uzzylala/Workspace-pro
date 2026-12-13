@@ -19,7 +19,7 @@ export default function TaskDetailsClient({
 
   if (isEditing && canManageTask) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8">
         <h2 className="mb-6 text-xl font-bold text-slate-900">
           Edit Task
         </h2>
@@ -34,7 +34,7 @@ export default function TaskDetailsClient({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-8">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="min-w-0 flex-1 text-2xl font-bold text-slate-900 [overflow-wrap:anywhere]">
           {task.title}
@@ -62,7 +62,7 @@ export default function TaskDetailsClient({
         {task.description}
       </p>
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs text-indigo-700">
           {task.status}
         </span>

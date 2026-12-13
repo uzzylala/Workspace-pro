@@ -239,6 +239,13 @@ async function ProjectContent({ params, searchParams }) {
               Project Tasks
             </h2>
 
+            <Link
+              href={`/projects/${projectId}/board`}
+              className="ml-auto mr-4 text-sm font-medium text-indigo-600"
+            >
+              Board view
+            </Link>
+
             <span className="text-sm text-slate-500">
               {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
             </span>

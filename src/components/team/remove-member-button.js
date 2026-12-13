@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 import { removeWorkspaceMember } from "@/app/actions/team-actions";
 
@@ -32,14 +33,14 @@ export default function RemoveMemberButton({ member }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setMessage("");
-          setShowConfirmation(true);
-        }}
-        className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-      >
+          <button
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setShowConfirmation(true);
+            }}
+            className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition duration-150 hover:bg-red-50 active:scale-[0.98]"
+          >
         Delete
       </button>
 
@@ -49,7 +50,7 @@ export default function RemoveMemberButton({ member }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="remove-member-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="motion-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -85,7 +86,7 @@ export default function RemoveMemberButton({ member }) {
                 type="button"
                 onClick={() => setShowConfirmation(false)}
                 disabled={isPending}
-                className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+                className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition duration-150 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100"
               >
                 Cancel
               </button>
@@ -94,9 +95,13 @@ export default function RemoveMemberButton({ member }) {
                 type="button"
                 onClick={handleRemove}
                 disabled={isPending}
-                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                aria-busy={isPending}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition duration-150 hover:bg-red-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
               >
-                {isPending ? "Deleting..." : "Delete member"}
+                {isPending && (
+                  <Loader2 className="h-4 w-4 animate-spin text-white" />
+                )}
+                <span>{isPending ? "Deleting..." : "Delete member"}</span>
               </button>
             </div>
           </div>

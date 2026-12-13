@@ -24,6 +24,7 @@ export async function getRecentProjects() {
       WHERE p.workspace_id = $1
       GROUP BY p.id
       ORDER BY p.created_at DESC
+      LIMIT 3
     `,
     [workspace.id]
   );
@@ -231,12 +232,6 @@ export async function getFilteredTasks({
   };
 }
 
-export async function getTaskById(taskId) {
-  const workspace = await requireWorkspace();
-
-  return getCachedTaskById(taskId, workspace.id);
-}
-
 async function getCachedTaskById(taskId, workspaceId) {
   "use cache";
 
@@ -285,7 +280,14 @@ async function getCachedTaskById(taskId, workspaceId) {
     [taskId, workspaceId]
   );
 
-  const task = result.rows[0];
+  return result.rows[0] ?? null;
+}
+
+// Signed URLs expire after 5 minutes, so they are created outside the cache.
+export async function getTaskById(taskId) {
+  const workspace = await requireWorkspace();
+
+  const task = await getCachedTaskById(taskId, workspace.id);
 
   if (!task) {
     return null;
@@ -855,7 +857,7 @@ async function getCachedCollaborationStats(workspaceId) {
 
         COUNT(*) FILTER (
          WHERE activity_type = 'task.attachment.uploaded'
-        ) AS attachments_uploaded,
+        )::INTEGER AS attachments_uploaded,
 
         COUNT(*) FILTER (
           WHERE activity_type = 'task.created'
@@ -1044,43 +1046,53 @@ export async function searchWorkspace(queryText) {
 
   const result = await query(
     `
-      SELECT
-  'project' AS type,
-  p.id::TEXT AS id,
-  p.name AS title,
-  NULL AS project_name,
-  NULL AS project_id
-FROM projects p
-WHERE p.workspace_id = $1
-  AND p.name ILIKE $2
+(
+  SELECT
+    'project' AS type,
+    p.id::TEXT AS id,
+    p.name AS title,
+    NULL AS project_name,
+    NULL AS project_id
+  FROM projects p
+  WHERE p.workspace_id = $1
+    AND p.name ILIKE $2
+  ORDER BY p.created_at DESC
+  LIMIT 5
+)
 
 UNION ALL
 
-SELECT
-  'task' AS type,
-  t.id::TEXT AS id,
-  t.title,
-  p.name AS project_name,
-  t.project_id::TEXT AS project_id
-FROM tasks t
-JOIN projects p ON p.id = t.project_id
-WHERE p.workspace_id = $1
-  AND t.title ILIKE $2
+(
+  SELECT
+    'task' AS type,
+    t.id::TEXT AS id,
+    t.title,
+    p.name AS project_name,
+    t.project_id::TEXT AS project_id
+  FROM tasks t
+  JOIN projects p ON p.id = t.project_id
+  WHERE p.workspace_id = $1
+    AND t.title ILIKE $2
+  ORDER BY t.created_at DESC
+  LIMIT 5
+)
 
 UNION ALL
 
-SELECT
-  'member' AS type,
-  u.id::TEXT AS id,
-  u.name AS title,
-  NULL AS project_name,
-  NULL AS project_id
-FROM workspace_members wm
-JOIN neon_auth."user" u ON u.id = wm.user_id
-WHERE wm.workspace_id = $1
-  AND u.name ILIKE $2
-
-LIMIT 15
+(
+  SELECT
+    'member' AS type,
+    u.id::TEXT AS id,
+    u.name AS title,
+    NULL AS project_name,
+    NULL AS project_id
+  FROM workspace_members wm
+  JOIN neon_auth."user" u ON u.id = wm.user_id
+  WHERE wm.workspace_id = $1
+    AND u.name ILIKE $2
+  ORDER BY u.name ASC
+  LIMIT 5
+)
     `,
     [workspace.id, searchPattern],
   );

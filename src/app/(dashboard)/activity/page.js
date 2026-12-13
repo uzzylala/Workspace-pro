@@ -80,9 +80,10 @@ export default async function ActivityPage() {
               </div>
             ))} */}
             <ActivityList
-  initialActivities={activities}
-  initialHasMore={hasMore}
-/>
+              key={workspace.id}
+              initialActivities={activities}
+              initialHasMore={hasMore}
+            />
           </div>
         )}
       </section>

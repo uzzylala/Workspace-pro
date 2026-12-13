@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Bell } from "lucide-react";
+import { Bell, Loader2 } from "lucide-react";
 
 import {
   getTopbarNotifications,
@@ -49,30 +49,37 @@ export default function NotificationBell() {
 
     setError("");
 
+    const wasUnread = !notification.read_at;
+    const previousNotifications = notifications;
+    const previousUnreadCount = unreadCount;
+    const optimisticReadAt = new Date().toISOString();
+
+    if (wasUnread) {
+      setNotifications((current) =>
+        current.map((item) =>
+          item.id === notification.id
+            ? { ...item, read_at: optimisticReadAt }
+            : item
+        )
+      );
+      setUnreadCount((current) => Math.max(0, current - 1));
+    }
+
+    setIsOpen(false);
+    router.push(notification.link);
+
+    if (!wasUnread) return;
+
     startTransition(async () => {
-      if (!notification.read_at) {
-        const result = await markNotificationAsRead(
-          String(notification.id)
-        );
+      const result = await markNotificationAsRead(
+        String(notification.id)
+      );
 
-        if (!result.success) {
-          setError(result.message || "Could not update notification.");
-          return;
-        }
-
-        setNotifications((current) =>
-          current.map((item) =>
-            item.id === notification.id
-              ? { ...item, read_at: new Date().toISOString() }
-              : item
-          )
-        );
-
-        setUnreadCount((current) => Math.max(0, current - 1));
+      if (!result.success) {
+        setNotifications(previousNotifications);
+        setUnreadCount(previousUnreadCount);
+        setError(result.message || "Could not update notification.");
       }
-
-      setIsOpen(false);
-      router.push(notification.link);
     });
   }
 
@@ -103,7 +110,7 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40 cursor-default"
           />
 
-          <div className="absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="motion-pop-in absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
@@ -127,7 +134,17 @@ export default function NotificationBell() {
               </button>
             </div>
 
-            <div className="max-h-96 overflow-y-auto">
+            <div className="relative max-h-96 overflow-y-auto">
+              {isPending && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-slate-100 bg-white/90 px-4 py-2 text-xs font-medium text-slate-600 backdrop-blur-[1px]"
+                >
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                  <span>Opening notification...</span>
+                </div>
+              )}
               {notifications.length === 0 ? (
                 <div className="px-4 py-10 text-center">
                   <Bell

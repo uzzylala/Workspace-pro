@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import DashboardShell from "@/components/layout/dashboard-shell";
+import DueReminders from "@/components/dashboard/due-reminders";
 
 export default function DashboardLayout({ children, modal }) {
   return (
@@ -10,7 +11,12 @@ export default function DashboardLayout({ children, modal }) {
           <div className="h-screen bg-slate-50" />
         }
       >
-        <DashboardShell>{children}</DashboardShell>
+        <DashboardShell>
+          <Suspense fallback={null}>
+            <DueReminders />
+          </Suspense>
+          {children}
+        </DashboardShell>
       </Suspense>
 
       {modal}

@@ -117,6 +117,7 @@ const statistics = [
 
           <div className="mt-4">
             <ActivityList
+              key={workspace.id}
               initialActivities={activities}
               initialHasMore={false}
               compact
