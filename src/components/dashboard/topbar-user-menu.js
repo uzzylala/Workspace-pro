@@ -1,13 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
 
 import { authClient } from "@/lib/auth/client";
 
-export default function TopbarUserMenu({
+export default function TopbarUserMenu(props) {
+  const pathname = usePathname();
+
+  return (
+    <TopbarUserMenuContent
+      key={`${pathname}:${props.user?.id ?? ""}`}
+      {...props}
+    />
+  );
+}
+
+function TopbarUserMenuContent({
   user,
   workspace,
   avatarUrl,
@@ -17,7 +29,6 @@ export default function TopbarUserMenu({
 
   const menuRef = useRef(null);
   const router = useRouter();
-  const pathname = usePathname();
 
   const initials =
     user?.name
@@ -53,12 +64,6 @@ export default function TopbarUserMenu({
     };
   }, []);
 
-  // Reset menu and logout state when the route or user changes.
-  useEffect(() => {
-    setIsOpen(false);
-    setIsLoggingOut(false);
-  }, [pathname, user?.id]);
-
   async function handleLogout() {
     try {
       setIsLoggingOut(true);
@@ -89,11 +94,14 @@ export default function TopbarUserMenu({
         className="flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-100 dark:hover:bg-slate-800"
       >
         {avatarUrl ? (
-          <img
+<Image
             src={avatarUrl}
             alt={user?.name || "Profile"}
+            width={36}
+            height={36}
+            unoptimized
             className="h-9 w-9 rounded-full border border-slate-200 object-cover dark:border-slate-700"
-          />
+/>
         ) : (
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
             {initials}
@@ -113,11 +121,14 @@ export default function TopbarUserMenu({
           <div className="border-b border-slate-100 p-4 dark:border-slate-800">
             <div className="flex items-center gap-3">
               {avatarUrl ? (
-                <img
+<Image
                   src={avatarUrl}
                   alt={user?.name || "Profile"}
+                  width={40}
+                  height={40}
+                  unoptimized
                   className="h-10 w-10 rounded-full object-cover"
-                />
+/>
               ) : (
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                   {initials}

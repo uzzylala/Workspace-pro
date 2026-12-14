@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
@@ -12,13 +12,17 @@ const COLUMNS = ["Pending", "In Progress", "Completed"];
 
 export default function KanbanBoard({ projectId, tasks }) {
   const router = useRouter();
-  const [optimisticTasks, setOptimisticTasks] = useState(tasks);
+  const [optimisticTasks, setOptimisticTasks] = useOptimistic(
+    tasks,
+    (currentTasks, update) =>
+      currentTasks.map((item) =>
+        String(item.id) === String(update.taskId)
+          ? { ...item, status: update.status }
+          : item
+      )
+  );
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setOptimisticTasks(tasks);
-  }, [tasks]);
 
   // Picks up teammates' changes while the tab is visible.
   useEffect(() => {
@@ -29,30 +33,34 @@ export default function KanbanBoard({ projectId, tasks }) {
   }, [router]);
 
   function move(taskId, status) {
+    if (isPending) return;
+
     const task = optimisticTasks.find(
       (item) => String(item.id) === String(taskId)
     );
     if (!task || task.status === status) return;
 
-    const previousTasks = optimisticTasks;
     const data = new FormData();
     data.set("taskId", task.id);
     data.set("projectId", projectId);
     data.set("status", status);
     setError("");
 
-    setOptimisticTasks((current) =>
-      current.map((item) =>
-        String(item.id) === String(task.id) ? { ...item, status } : item
-      )
-    );
-
     startTransition(async () => {
+      setOptimisticTasks({
+        taskId: task.id,
+        status,
+      });
+
       const result = await updateTaskStatus(null, data);
+
       if (result?.success === false) {
-        setOptimisticTasks(previousTasks);
         setError(result.message);
+        return;
       }
+
+      // Read the committed status from the refreshed Server Component data.
+      router.refresh();
     });
   }
 
@@ -70,7 +78,11 @@ export default function KanbanBoard({ projectId, tasks }) {
           </div>
         </div>
       )}
-      {error && <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
       <LayoutGroup id={`kanban-${projectId}`}>
         <div className="grid gap-4 md:grid-cols-3">
           {COLUMNS.map((column) => (
@@ -108,7 +120,9 @@ export default function KanbanBoard({ projectId, tasks }) {
                       >
                         {task.title}
                       </Link>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{task.priority} priority</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {task.priority} priority
+                      </p>
                       <select
                         aria-label={`Status of ${task.title}`}
                         value={task.status}

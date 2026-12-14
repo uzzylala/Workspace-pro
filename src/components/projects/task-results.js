@@ -7,7 +7,16 @@ import { Lock } from "lucide-react";
 
 import TaskSkeleton from "./task-skeleton";
 
-export default function TaskResults({
+export default function TaskResults(props) {
+  return (
+    <TaskResultsContent
+      key={JSON.stringify(props.initialData)}
+      {...props}
+    />
+  );
+}
+
+function TaskResultsContent({
   projectId,
   initialData,
   currentUserId,
@@ -23,11 +32,6 @@ export default function TaskResults({
   const isFirstRender = useRef(true);
 
   const isMember = currentUserRole === "member";
-
-  // Synchronize with refreshed Server Component data.
-  useEffect(() => {
-    setData(initialData);
-  }, [initialData]);
 
   useEffect(() => {
     if (isFirstRender.current) {

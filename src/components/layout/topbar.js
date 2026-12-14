@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 import GlobalSearch from "@/components/search/global-search";
 import NotificationBell from "@/components/notifications/notification-bell";
@@ -118,9 +119,12 @@ export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
             <div className="shrink-0 border-t border-slate-200 p-4">
               <div className="flex items-center gap-3 rounded-lg px-2 py-2">
                 {avatarUrl ? (
-                  <img
+                  <Image
                     src={avatarUrl}
                     alt={user?.name || "Profile"}
+                    width={36}
+                    height={36}
+                    unoptimized
                     className="h-9 w-9 shrink-0 rounded-full object-cover"
                   />
                 ) : (

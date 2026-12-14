@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, FolderKanban } from "lucide-react";
@@ -8,6 +9,15 @@ import { ArrowUpRight, FolderKanban } from "lucide-react";
 import ProjectSkeleton from "./project-skeleton";
 
 export default function ProjectResults({ initialData }) {
+  return (
+    <ProjectResultsContent
+      key={JSON.stringify(initialData)}
+      initialData={initialData}
+    />
+  );
+}
+
+function ProjectResultsContent({ initialData }) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
 
@@ -40,7 +50,6 @@ export default function ProjectResults({ initialData }) {
         }
 
         const result = await response.json();
-        console.log("PROJECT DATA:", result.projects);
 
         setData(result);
       } catch (error) {
@@ -169,9 +178,12 @@ export default function ProjectResults({ initialData }) {
           title="Assigned member"
         >
           {member.avatar_url ? (
-            <img
+            <Image
               src={member.avatar_url}
               alt="Assigned member"
+              width={32}
+              height={32}
+              unoptimized
               className="h-full w-full object-cover"
             />
           ) : (
