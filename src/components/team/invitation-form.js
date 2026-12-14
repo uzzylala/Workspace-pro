@@ -8,6 +8,7 @@ import { createInvitation } from "@/app/actions/invitation-actions";
 
 const initialState = {
   success: false,
+  created: false,
   message: "",
 };
 
@@ -28,7 +29,9 @@ export default function InvitationForm() {
       state.success ? "success" : "error"
     );
 
-    if (state.success) {
+    // Refresh whenever the invitation row was created, even when the
+    // email provider failed. The invitation remains available for retry.
+    if (state.created || state.success) {
       router.refresh();
     }
   }, [state, showToast, router]);
