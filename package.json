@@ -13,6 +13,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1188.0",
     "@neon/auth": "^0.8.2",
     "lucide-react": "^1.87.0",
+    "motion": "^15.0.2",
     "next": "16.4.6",
     "nodemailer": "^10.6.5",
     "pg": "^8.23.1",

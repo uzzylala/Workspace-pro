@@ -90,7 +90,7 @@ export default function NotificationBell() {
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
-        className="relative text-slate-500 transition hover:text-slate-900"
+        className="relative text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
       >
         <Bell size={20} />
 
@@ -110,14 +110,14 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40 cursor-default"
           />
 
-          <div className="motion-pop-in absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <div className="motion-pop-in absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Notifications
                 </h2>
 
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {unreadCount} unread
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function NotificationBell() {
                   setIsOpen(false);
                   router.push("/notifications");
                 }}
-                className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
               >
                 See all
               </button>
@@ -139,9 +139,9 @@ export default function NotificationBell() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-slate-100 bg-white/90 px-4 py-2 text-xs font-medium text-slate-600 backdrop-blur-[1px]"
+                  className="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-slate-100 bg-white/90 px-4 py-2 text-xs font-medium text-slate-600 backdrop-blur-[1px] dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300"
                 >
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
                   <span>Opening notification...</span>
                 </div>
               )}
@@ -149,14 +149,14 @@ export default function NotificationBell() {
                 <div className="px-4 py-10 text-center">
                   <Bell
                     size={25}
-                    className="mx-auto text-slate-300"
+                    className="mx-auto text-slate-300 dark:text-slate-600"
                   />
 
-                  <p className="mt-3 text-sm font-medium text-slate-700">
+                  <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">
                     You're all caught up
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     New notifications will appear here.
                   </p>
                 </div>
@@ -167,28 +167,30 @@ export default function NotificationBell() {
                     type="button"
                     onClick={() => handleNotificationClick(notification)}
                     disabled={!notification.link || isPending}
-                    className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 disabled:cursor-default ${
-                      notification.read_at ? "bg-white" : "bg-indigo-50/50"
+                    className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 disabled:cursor-default dark:border-slate-800 dark:hover:bg-slate-800/70 ${
+                      notification.read_at
+                        ? "bg-white dark:bg-slate-900"
+                        : "bg-indigo-50/50 dark:bg-indigo-950/40"
                     }`}
                   >
                     <span
                       className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                         notification.read_at
                           ? "bg-transparent"
-                          : "bg-indigo-600"
+                          : "bg-indigo-600 dark:bg-indigo-400"
                       }`}
                     />
 
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-900">
+                      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {notification.title}
                       </span>
 
-                      <span className="mt-1 block text-xs leading-5 text-slate-600">
+                      <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
                         {notification.message}
                       </span>
 
-                      <span className="mt-2 block text-[11px] text-slate-400">
+                      <span className="mt-2 block text-[11px] text-slate-400 dark:text-slate-500">
                         {formatRelativeTime(notification.created_at)}
                       </span>
                     </span>
@@ -198,7 +200,7 @@ export default function NotificationBell() {
             </div>
 
             {error && (
-              <p className="border-t border-slate-100 px-4 py-2 text-xs text-red-600">
+              <p className="border-t border-slate-100 px-4 py-2 text-xs text-red-600 dark:border-slate-800 dark:text-red-400">
                 {error}
               </p>
             )}

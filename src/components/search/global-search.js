@@ -87,7 +87,7 @@ export default function GlobalSearch() {
     <div className="relative w-full max-w-md">
       <Search
         size={18}
-        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
       />
 
       <input
@@ -104,19 +104,19 @@ export default function GlobalSearch() {
           }
         }}
         placeholder="Search projects, tasks, members..."
-        className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition focus:border-indigo-400 focus:bg-white"
+        className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-500 dark:focus:bg-slate-900"
       />
 
       {isOpen && searchTerm.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+        <div className="motion-pop-in absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900">
           {isLoading && (
-            <p className="px-3 py-4 text-center text-sm text-slate-500">
+            <p className="px-3 py-4 text-center text-sm text-slate-500 dark:text-slate-400">
               Searching workspace...
             </p>
           )}
 
           {!isLoading && !hasResults && (
-            <p className="px-3 py-4 text-center text-sm text-slate-500">
+            <p className="px-3 py-4 text-center text-sm text-slate-500 dark:text-slate-400">
               No results found.
             </p>
           )}
@@ -156,7 +156,7 @@ export default function GlobalSearch() {
 function SearchGroup({ title, icon, items, onSelect }) {
   return (
     <div className="mb-2 last:mb-0">
-      <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
         {icon}
         {title}
       </div>
@@ -166,14 +166,14 @@ function SearchGroup({ title, icon, items, onSelect }) {
           key={item.id}
           type="button"
           onClick={() => onSelect(item)}
-          className="w-full rounded-lg px-3 py-2 text-left transition hover:bg-slate-50"
+          className="w-full rounded-lg px-3 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800"
         >
-          <p className="truncate text-sm font-medium text-slate-800">
+          <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
             {item.title}
           </p>
 
           {item.project_name && (
-            <p className="mt-0.5 truncate text-xs text-slate-500">
+            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
               {item.project_name}
             </p>
           )}

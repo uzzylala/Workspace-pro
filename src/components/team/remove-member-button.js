@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
 import { removeWorkspaceMember } from "@/app/actions/team-actions";
 

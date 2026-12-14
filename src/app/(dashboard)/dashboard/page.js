@@ -67,10 +67,10 @@ const statistics = [
           return (
             <div
               key={stat.title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   {stat.title}
                 </p>
 
@@ -79,11 +79,11 @@ const statistics = [
                 </div>
               </div>
 
-              <h2 className="mt-5 text-3xl font-bold text-slate-900">
+              <h2 className="mt-5 text-3xl font-bold text-slate-900 dark:text-slate-100">
                 {stat.value}
               </h2>
 
-              <p className="mt-2 text-xs text-slate-500">{stat.description}</p>
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{stat.description}</p>
             </div>
           );
         })}
@@ -97,19 +97,19 @@ const statistics = [
 
         {/* This is the recent activity component */}
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-semibold text-slate-900">Recent Activity</h2>
+              <h2 className="font-semibold text-slate-900 dark:text-slate-100">Recent Activity</h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Latest workspace updates.
               </p>
             </div>
 
             <Link
               href="/activity"
-              className="text-sm font-medium text-indigo-600 transition hover:text-indigo-700"
+              className="text-sm font-medium text-indigo-600 transition hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
             >
               View all
             </Link>

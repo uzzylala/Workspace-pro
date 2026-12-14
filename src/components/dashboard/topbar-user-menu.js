@@ -86,31 +86,31 @@ export default function TopbarUserMenu({
         onClick={() => setIsOpen((previous) => !previous)}
         aria-label="Open account menu"
         aria-expanded={isOpen}
-        className="flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-100"
+        className="flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-100 dark:hover:bg-slate-800"
       >
         {avatarUrl ? (
           <img
             src={avatarUrl}
             alt={user?.name || "Profile"}
-            className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+            className="h-9 w-9 rounded-full border border-slate-200 object-cover dark:border-slate-700"
           />
         ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
             {initials}
           </div>
         )}
 
         <ChevronDown
           size={16}
-          className={`hidden text-slate-500 transition sm:block ${
+          className={`hidden text-slate-500 transition dark:text-slate-400 sm:block ${
             isOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          <div className="border-b border-slate-100 p-4">
+        <div className="motion-pop-in absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900">
+          <div className="border-b border-slate-100 p-4 dark:border-slate-800">
             <div className="flex items-center gap-3">
               {avatarUrl ? (
                 <img
@@ -119,24 +119,24 @@ export default function TopbarUserMenu({
                   className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                   {initials}
                 </div>
               )}
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900">
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {user?.name || "Workspace User"}
                 </p>
 
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {user?.email || "No email available"}
                 </p>
               </div>
             </div>
 
             <div className="mt-3">
-              <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium capitalize text-indigo-700">
+              <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium capitalize text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
                 {workspace?.role || "Member"}
               </span>
             </div>
@@ -146,7 +146,7 @@ export default function TopbarUserMenu({
             <Link
               href={`/members/${user?.id}`}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <UserRound size={17} />
               Profile
@@ -156,7 +156,7 @@ export default function TopbarUserMenu({
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/50"
             >
               <LogOut size={17} />
               {isLoggingOut ? "Signing out..." : "Sign Out"}
