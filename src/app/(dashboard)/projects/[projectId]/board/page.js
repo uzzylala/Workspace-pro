@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import KanbanBoard from "@/components/projects/kanban-board";
@@ -26,7 +27,11 @@ async function Board({ params }) {
 
   return (
     <div className="space-y-4">
-      <Link href={`/projects/${projectId}`} className="text-sm font-medium text-indigo-600">
+      <Link
+        href={`/projects/${projectId}`}
+        className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
         Back to project
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{project.name} board</h1>

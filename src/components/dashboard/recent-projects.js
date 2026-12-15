@@ -4,7 +4,7 @@ import { ArrowUpRight, FolderKanban } from "lucide-react";
 
 export default async function RecentProjects() {
   const projects = await getRecentProjects();
-  const recentProjects = projects.slice(0, 3);
+  const recentProjects = projects.slice(0, 5);
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">

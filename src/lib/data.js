@@ -24,7 +24,7 @@ export async function getRecentProjects() {
       WHERE p.workspace_id = $1
       GROUP BY p.id
       ORDER BY p.created_at DESC
-      LIMIT 3
+      LIMIT 5
     `,
     [workspace.id]
   );

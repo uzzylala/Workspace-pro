@@ -1,4 +1,11 @@
 import { connection } from "next/server";
+import {
+  FolderKanban,
+  ListTodo,
+  CheckCircle2,
+  Users,
+  AlertTriangle,
+} from "lucide-react";
 
 import {
   getTaskStatusBreakdown,
@@ -15,13 +22,6 @@ import {
 
 import TaskStatusChart from "@/components/charts/task-status-chart";
 import TaskCompletionTrendChart from "@/components/charts/task-completion-trend-chart";
-import TeamProductivityChart from "@/components/charts/team-productivity-chart";
-
-const statusStyles = {
-  Pending: "bg-amber-500",
-  "In Progress": "bg-blue-500",
-  Completed: "bg-emerald-500",
-};
 
 export default async function AnalyticsPage() {
   await connection();
@@ -37,61 +37,63 @@ export default async function AnalyticsPage() {
   const overdueTasks = await getOverdueTasks();
   const overdueTasksList = await getOverdueTasksList();
 
-  const totalTasks = taskStatuses.reduce(
-    (total, item) => total + item.total,
-    0,
-  );
-
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Analytics</h1>
-
-        <p className="mt-1 text-sm text-slate-500">
-          Understand your workspace performance and team activity.
-        </p>
-      </div>
-
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-medium text-slate-500">Total Projects</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {overview.total_projects}
+      <header className="motion-fade-up flex flex-col gap-3 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-2 text-xs font-semibold tracking-wide text-indigo-600">Workspace insights</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Analytics</h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-500">
+            Understand your workspace performance and team activity.
           </p>
         </div>
+        <p className="text-xs font-medium text-slate-400">Live workspace data</p>
+      </header>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-medium text-slate-500">Total Tasks</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {overview.total_tasks}
-          </p>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-indigo-200" style={{ animationDelay: "40ms" }}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Total Projects</p>
+            <span className="rounded-lg bg-indigo-50 p-2 text-indigo-600"><FolderKanban size={17} aria-hidden="true" /></span>
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{overview.total_projects}</p>
+          <p className="mt-1 text-xs text-slate-400">Across this workspace</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-medium text-slate-500">Completed Tasks</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {taskStatuses.find((item) => item.status === "Completed")?.total ||
-              0}
-          </p>
+        <div className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-indigo-200" style={{ animationDelay: "80ms" }}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Total Tasks</p>
+            <span className="rounded-lg bg-slate-100 p-2 text-slate-600"><ListTodo size={17} aria-hidden="true" /></span>
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{overview.total_tasks}</p>
+          <p className="mt-1 text-xs text-slate-400">Tracked across projects</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-sm font-medium text-slate-500">
-            Workspace Members
-          </p>
-          <p className="mt-2 text-3xl font-bold text-slate-900">
-            {overview.total_members}
-          </p>
+        <div className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-emerald-200" style={{ animationDelay: "120ms" }}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Completed Tasks</p>
+            <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600"><CheckCircle2 size={17} aria-hidden="true" /></span>
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{taskStatuses.find((item) => item.status === "Completed")?.total || 0}</p>
+          <p className="mt-1 text-xs text-slate-400">Marked as complete</p>
         </div>
 
-        <div className="rounded-xl border border-red-200 bg-white p-5">
-          <p className="text-sm font-medium text-slate-500">Overdue Tasks</p>
+        <div className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300" style={{ animationDelay: "160ms" }}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Workspace Members</p>
+            <span className="rounded-lg bg-slate-100 p-2 text-slate-600"><Users size={17} aria-hidden="true" /></span>
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">{overview.total_members}</p>
+          <p className="mt-1 text-xs text-slate-400">People in your workspace</p>
+        </div>
 
-          <p className="mt-2 text-3xl font-bold text-red-600">{overdueTasks}</p>
-
-          <p className="mt-1 text-xs text-slate-500">
-            Uncompleted tasks past their due date
-          </p>
+        <div className="motion-fade-up rounded-2xl border border-red-200 bg-red-50/40 p-5 shadow-sm transition-colors duration-200 hover:border-red-300" style={{ animationDelay: "200ms" }}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-red-700">Overdue Tasks</p>
+            <span className="rounded-lg bg-red-100 p-2 text-red-600"><AlertTriangle size={17} aria-hidden="true" /></span>
+          </div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums tracking-tight text-red-700">{overdueTasks}</p>
+          <p className="mt-1 text-xs text-red-600/70">Past their due date</p>
         </div>
       </section>
       {/* task status breakdown */}
@@ -142,11 +144,12 @@ export default async function AnalyticsPage() {
           })}
         </div>
       </section> */}
-      <section>
-        <TaskStatusChart data={taskStatuses} />
-      </section>
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        <section className="motion-fade-up min-w-0">
+          <TaskStatusChart data={taskStatuses} />
+        </section>
       {/* Project Completion */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Project Completion
@@ -189,7 +192,7 @@ export default async function AnalyticsPage() {
 
                 <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full ${projectStyles[item.status] || "bg-slate-500"}`}
+                    className={`analytics-progress h-full rounded-full ${projectStyles[item.status] || "bg-slate-500"}`}
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -198,11 +201,12 @@ export default async function AnalyticsPage() {
           })}
         </div>
       </section>
+      </div>
       {/* <section>
        <ProjectCompletionBarChart data={projectStats} />
       </section> */}
       {/* project performance */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="motion-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Project Performance
@@ -236,7 +240,7 @@ export default async function AnalyticsPage() {
                       );
 
                 return (
-                  <tr key={project.id} className="hover:bg-slate-50">
+                  <tr key={project.id} className="transition-colors duration-150 hover:bg-slate-50">
                     <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
                       {project.name}
                     </td>
@@ -261,7 +265,7 @@ export default async function AnalyticsPage() {
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-emerald-500"
+                            className="analytics-progress h-full rounded-full bg-emerald-500"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -290,7 +294,7 @@ export default async function AnalyticsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="motion-fade-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-slate-900">
             Overdue Tasks
@@ -354,7 +358,7 @@ export default async function AnalyticsPage() {
       </section>
 
       {/* Team Productivity */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="motion-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Team Productivity
@@ -392,7 +396,7 @@ export default async function AnalyticsPage() {
                       );
 
                 return (
-                  <tr key={member.user_id} className="hover:bg-slate-50">
+                  <tr key={member.user_id} className="transition-colors duration-150 hover:bg-slate-50">
                     <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
                       {member.name || "Unnamed member"}
                     </td>
@@ -421,7 +425,7 @@ export default async function AnalyticsPage() {
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-emerald-500"
+                            className="analytics-progress h-full rounded-full bg-emerald-500"
                             style={{ width: `${completionRate}%` }}
                           />
                         </div>
@@ -502,7 +506,7 @@ export default async function AnalyticsPage() {
 
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-emerald-500"
+                      className="analytics-progress h-full rounded-full bg-emerald-500"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -512,10 +516,10 @@ export default async function AnalyticsPage() {
           </div>
         )}
       </section> */}
-      <section>
+      <section className="motion-fade-up">
         <TaskCompletionTrendChart data={taskCompletionTrends} />
       </section>
-      <section>
+      <section className="motion-fade-up">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-slate-900">
             Collaboration & Engagement
@@ -526,8 +530,8 @@ export default async function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">
               Comments Created
             </p>
@@ -536,7 +540,7 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">
               Attachments Uploaded
             </p>
@@ -545,7 +549,7 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">
               Attachments Deleted
             </p>
@@ -554,21 +558,21 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">Tasks Created</p>
             <p className="mt-2 text-3xl font-bold text-slate-900">
               {collaborationStats.tasks_created}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">Tasks Updated</p>
             <p className="mt-2 text-3xl font-bold text-slate-900">
               {collaborationStats.tasks_updated}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-200 hover:border-slate-300">
             <p className="text-sm font-medium text-slate-500">
               Active Contributors
             </p>
@@ -578,7 +582,7 @@ export default async function AnalyticsPage() {
           </div>
         </div>
       </section>
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="motion-fade-up overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Member Engagement
@@ -605,7 +609,7 @@ export default async function AnalyticsPage() {
 
             <tbody className="divide-y divide-slate-100">
               {memberEngagement.map((member) => (
-                <tr key={member.user_id} className="hover:bg-slate-50">
+                <tr key={member.user_id} className="transition-colors duration-150 hover:bg-slate-50">
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
                     {member.name || "Unnamed member"}
                   </td>

@@ -24,7 +24,7 @@ export default function TaskStatusChart({ data }) {
   );
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md">
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-slate-900">
           Task Status Breakdown
@@ -53,6 +53,9 @@ export default function TaskStatusChart({ data }) {
                 outerRadius={105}
                 paddingAngle={4}
                 stroke="none"
+                isAnimationActive
+                animationDuration={850}
+                animationEasing="ease-out"
               >
                 {chartData.map((item) => (
                   <Cell

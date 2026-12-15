@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 
 import { selectWorkspace } from "@/app/select-workspace/actions";
 
@@ -33,6 +34,32 @@ function Details({ workspace }) {
       <span className="block truncate text-sm font-semibold text-slate-900">{workspace.name}</span>
       <span className="block text-xs capitalize text-slate-500">{workspace.role}</span>
     </span>
+  );
+}
+
+function WorkspaceSubmitButton({ workspace, activeId }) {
+  const { pending } = useFormStatus();
+  const isCurrent = workspace.id === activeId;
+
+  return (
+    <button
+      type="submit"
+      disabled={isCurrent || pending}
+      aria-live="polite"
+      className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-slate-100 disabled:cursor-default disabled:opacity-70"
+    >
+      <Avatar workspace={workspace} />
+      <Details workspace={workspace} />
+      {pending && !isCurrent ? (
+        <Loader2
+          size={16}
+          aria-label="Switching workspace"
+          className="shrink-0 animate-spin text-indigo-600"
+        />
+      ) : isCurrent ? (
+        <Check size={16} aria-label="Current workspace" className="shrink-0 text-indigo-600" />
+      ) : null}
+    </button>
   );
 }
 
@@ -72,15 +99,10 @@ export default function WorkspaceSwitcher({ workspaces, activeId }) {
             <li key={workspace.id}>
               <form action={selectWorkspace}>
                 <input type="hidden" name="workspaceId" value={workspace.id} />
-                <button
-                  type="submit"
-                  disabled={workspace.id === activeId}
-                  className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-slate-100"
-                >
-                  <Avatar workspace={workspace} />
-                  <Details workspace={workspace} />
-                  {workspace.id === activeId && <Check size={16} className="text-indigo-600" />}
-                </button>
+                <WorkspaceSubmitButton
+                  workspace={workspace}
+                  activeId={activeId}
+                />
               </form>
             </li>
           ))}

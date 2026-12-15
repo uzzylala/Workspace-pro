@@ -35,7 +35,6 @@ const statistics = [
   {
     title: "Workspace members",
     value: stats.total_members,
-    description: "People in this workspace",
   },
 ];
 
@@ -61,9 +60,11 @@ const statistics = [
                 {stat.value}
               </p>
 
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {stat.description}
-              </p>
+              {stat.description && (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {stat.description}
+                </p>
+              )}
             </div>
           </div>
         ))}

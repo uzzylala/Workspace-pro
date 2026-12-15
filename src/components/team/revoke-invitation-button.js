@@ -46,7 +46,7 @@ export default function RevokeInvitationButton({ invitationId }) {
         Revoke
       </button>
 
-      {isOpen && (
+      {isOpen && !state.success && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
           onMouseDown={(event) => {

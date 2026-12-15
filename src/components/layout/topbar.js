@@ -8,7 +8,7 @@ import NotificationBell from "@/components/notifications/notification-bell";
 import TopbarUserMenu from "@/components/dashboard/topbar-user-menu";
 
 import NavLinks from "./nav-links";
-import { HelpCircle, Layers, Menu, X } from "lucide-react";
+import { Layers, Menu, X } from "lucide-react";
 
 export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,14 +42,6 @@ export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
         </div>
 
         <div className="ml-3 flex shrink-0 items-center gap-3 sm:ml-6 sm:gap-5">
-          <button
-            type="button"
-            aria-label="Help"
-            className="hidden text-slate-500 transition hover:text-slate-900 sm:block"
-          >
-            <HelpCircle size={20} />
-          </button>
-
           <NotificationBell />
 
           <div className="hidden h-8 w-px bg-slate-200 sm:block" />
@@ -64,18 +56,24 @@ export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
       </header>
 
       {/* Mobile navigation drawer */}
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => setIsMenuOpen(false)}
-            className="absolute inset-0 h-full w-full bg-slate-950/40 backdrop-blur-sm"
-          />
+      <div
+        className={`fixed inset-0 z-50 lg:hidden ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+        aria-hidden={!isMenuOpen}
+      >
+        {/* Backdrop */}
+        <button
+          type="button"
+          tabIndex={isMenuOpen ? 0 : -1}
+          aria-label="Close navigation menu"
+          onClick={() => setIsMenuOpen(false)}
+          className={`absolute inset-0 h-full w-full bg-slate-950/40 backdrop-blur-sm transition-opacity duration-300 ease-out motion-reduce:transition-none ${isMenuOpen ? "opacity-100" : "opacity-0"}`}
+        />
 
-          {/* Drawer */}
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-sm">
+        {/* Drawer */}
+        <aside
+          inert={!isMenuOpen}
+          className={`absolute inset-y-0 left-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-300 ease-out motion-reduce:transition-none ${isMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
+        >
             {/* Drawer header */}
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5">
               <div className="flex items-center gap-3">
@@ -149,8 +147,7 @@ export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
               </div>
             </div>
           </aside>
-        </div>
-      )}
+      </div>
     </>
   );
 }

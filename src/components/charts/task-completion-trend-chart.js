@@ -25,7 +25,7 @@ export default function TaskCompletionTrendChart({ data }) {
   );
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow duration-200 hover:shadow-md">
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-slate-900">
           Task Completion Trends
@@ -90,6 +90,9 @@ export default function TaskCompletionTrendChart({ data }) {
                   strokeWidth={3}
                   dot={{ r: 4, fill: "#6366f1" }}
                   activeDot={{ r: 7 }}
+                  isAnimationActive
+                  animationDuration={1000}
+                  animationEasing="ease-out"
                 />
               </LineChart>
             </ResponsiveContainer>
