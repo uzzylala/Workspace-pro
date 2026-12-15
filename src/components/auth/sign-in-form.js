@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -152,7 +154,7 @@ router.refresh();
     </svg>
   )}
 
-  {isLoading ? "Signing in..." : "Sign in"}
+  <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Signing in" : "Sign in"}</span>
 </button>
 
       </form>

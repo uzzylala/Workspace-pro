@@ -75,15 +75,15 @@ export default function Topbar({ user, workspace, avatarUrl, workspaceMenu }) {
           />
 
           {/* Drawer */}
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-xl">
+          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-sm">
             {/* Drawer header */}
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-                  <Layers size={21} />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                  <Layers size={18} strokeWidth={1.8} />
                 </div>
 
-                <span className="text-lg font-bold tracking-tight text-slate-900">
+                <span className="text-base font-semibold tracking-tight text-slate-900">
                   WorkSpace<span className="text-indigo-600">Pro</span>
                 </span>
               </div>

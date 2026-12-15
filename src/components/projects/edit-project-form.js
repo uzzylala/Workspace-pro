@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -104,7 +106,7 @@ export default function EditProjectForm({ project }) {
               disabled={isPending}
               className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition duration-150 hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
             >
-              {isPending ? "Saving..." : "Save Changes"}
+              <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Saving" : "Save Changes"}</span>
             </button>
           </div>
         </form>

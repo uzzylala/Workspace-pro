@@ -41,14 +41,14 @@ export default async function DashboardShell({ children }) {
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-slate-50">
+    <div className="flex h-dvh overflow-hidden bg-slate-50 dark:bg-slate-950">
       <Sidebar />
 
       <div className="flex h-dvh min-w-0 flex-1 flex-col lg:ml-64">
         <Topbar
           key={workspace?.id}
           workspaceMenu={
-            <Suspense fallback={<div className="h-16 animate-pulse rounded-lg bg-slate-100" />}>
+            <Suspense fallback={<div aria-hidden="true" className="h-14 rounded-lg border border-slate-100 bg-slate-50" />}>
               <WorkspaceMenu />
             </Suspense>
           }

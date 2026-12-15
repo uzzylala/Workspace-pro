@@ -6,6 +6,7 @@ import { getWorkspaceMembers } from "@/lib/auth/get-workspace-members";
 import MemberRoleSelect from "@/components/team/member-role-select";
 import RemoveMemberButton from "@/components/team/remove-member-button";
 import MemberFilters from "@/components/team/member-filters";
+import InlineSpinner from "@/components/ui/inline-spinner";
 
 async function MembersContent({ searchParams }) {
   await connection();
@@ -26,10 +27,10 @@ async function MembersContent({ searchParams }) {
   } = await getWorkspaceMembers(page, search, role);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-8">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">
-          Team Members
+          Team members
         </h1>
 
         <p className="mt-2 text-sm text-slate-500">
@@ -56,7 +57,7 @@ async function MembersContent({ searchParams }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
                   <th className="px-6 py-4 font-medium">
                     Member
@@ -174,7 +175,7 @@ export default function TeamMembersPage({ searchParams }) {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl py-10 text-center text-sm text-slate-500">
-          Loading members...
+          <span className="inline-flex items-center gap-2"><InlineSpinner />Loading members</span>
         </div>
       }
     >

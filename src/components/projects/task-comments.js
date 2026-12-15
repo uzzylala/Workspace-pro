@@ -49,15 +49,7 @@ export default function TaskComments({
                     {comment.author_name || "Workspace member"}
                   </p>
 
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                      comment.author_role === "owner"
-                        ? "bg-violet-100 text-violet-700"
-                        : comment.author_role === "admin"
-                          ? "bg-indigo-100 text-indigo-700"
-                          : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
+                  <span className="text-xs capitalize text-slate-500">
                     {comment.author_role || "member"}
                   </span>
 

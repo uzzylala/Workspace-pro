@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
@@ -172,7 +174,7 @@ export default function WorkspaceNameForm({
             disabled={isNamePending || !name.trim() || name === savedName}
             className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isNamePending ? "Saving..." : "Save Changes"}
+            <span className="inline-flex items-center justify-center gap-2">{isNamePending && <InlineSpinner />}{isNamePending ? "Saving" : "Save Changes"}</span>
           </button>
         </div>
       </form>
@@ -247,7 +249,7 @@ export default function WorkspaceNameForm({
               disabled={!selectedFile || isUploadPending || isRemovePending}
               className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isUploadPending ? "Uploading..." : "Upload Logo"}
+              <span className="inline-flex items-center justify-center gap-2">{isUploadPending && <InlineSpinner />}{isUploadPending ? "Uploading" : "Upload Logo"}</span>
             </button>
 
             {logoUrl && (
@@ -266,7 +268,7 @@ export default function WorkspaceNameForm({
                 }}
                 className="rounded-lg border border-red-200 px-5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isRemovePending ? "Removing..." : "Remove Logo"}
+                <span className="inline-flex items-center justify-center gap-2">{isRemovePending && <InlineSpinner />}{isRemovePending ? "Removing" : "Remove Logo"}</span>
               </button>
             )}
           </div>

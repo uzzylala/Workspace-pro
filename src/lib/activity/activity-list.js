@@ -95,7 +95,7 @@ export default function ActivityList({
             disabled={isPending}
             className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "Loading..." : "Load more"}
+            {isPending ? "Loading" : "Load more"}
           </button>
         </div>
       )}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, FolderKanban } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import ProjectSkeleton from "./project-skeleton";
 
@@ -126,16 +126,13 @@ function ProjectResultsContent({ initialData }) {
             <Link
               key={project.id}
               href={`/projects/${project.id}`}
-              className="group rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md"
+              className="group rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-slate-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
             >
-              <div className="flex items-start justify-between">
-                <div className="rounded-lg bg-indigo-50 p-3 text-indigo-600">
-                  <FolderKanban size={22} />
-                </div>
-
+              <div className="flex items-center justify-end">
                 <ArrowUpRight
                   size={18}
-                  className="text-slate-400 transition group-hover:text-indigo-600"
+                  strokeWidth={1.7}
+                  className="text-slate-400 transition-colors group-hover:text-slate-700"
                 />
               </div>
 
@@ -152,7 +149,7 @@ function ProjectResultsContent({ initialData }) {
                   {project.total_tasks} tasks
                 </span>
 
-                <span className="font-medium text-indigo-600">
+                <span className="font-medium tabular-nums text-slate-600">
                   {project.progress}% complete
                 </span>
               </div>
@@ -165,7 +162,11 @@ function ProjectResultsContent({ initialData }) {
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+  <span className="inline-flex items-center gap-2 text-xs text-slate-600">
+    <span
+      aria-hidden="true"
+      className={`h-1.5 w-1.5 rounded-full ${project.status === "Completed" ? "bg-emerald-600" : "bg-slate-400"}`}
+    />
     {project.status}
   </span>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useState } from "react";
 import Link from "next/link";
 
@@ -87,7 +89,7 @@ export default function ForgotPasswordForm() {
           />
 
           <button type="submit" disabled={isLoading} className={buttonClass}>
-            {isLoading ? "Sending..." : "Send code"}
+            <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Sending" : "Send code"}</span>
           </button>
         </form>
       )}
@@ -120,7 +122,7 @@ export default function ForgotPasswordForm() {
           />
 
           <button type="submit" disabled={isLoading} className={buttonClass}>
-            {isLoading ? "Saving..." : "Set new password"}
+            <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Saving" : "Set new password"}</span>
           </button>
 
           <button

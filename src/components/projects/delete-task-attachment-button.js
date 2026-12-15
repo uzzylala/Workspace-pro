@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -68,7 +70,7 @@ export default function DeleteTaskAttachmentButton({
             disabled={isPending}
             className="text-[10px] font-semibold text-red-600 hover:text-red-700 disabled:opacity-50"
           >
-            {isPending ? "Deleting..." : "Confirm"}
+            <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Deleting" : "Confirm"}</span>
           </button>
 
           <button

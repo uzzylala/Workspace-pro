@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect } from "react";
 
 import { useToast } from "@/components/providers/toast-provider";
@@ -58,7 +60,7 @@ export default function TaskStatusForm({
           disabled={isPending}
           className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isPending ? "Updating..." : "Update Status"}
+          <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Updating" : "Update Status"}</span>
         </button>
       </div>
 

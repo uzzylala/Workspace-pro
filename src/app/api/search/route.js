@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
+
 import { searchWorkspace } from "@/lib/data";
 
 export async function GET(request) {
@@ -10,6 +12,7 @@ export async function GET(request) {
 
     return NextResponse.json(results);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Global search error:", error);
 
     return NextResponse.json(

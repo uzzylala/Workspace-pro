@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import InlineSpinner from "@/components/ui/inline-spinner";
 
 import { useToast } from "@/components/providers/toast-provider";
 import { revokeInvitation } from "@/app/actions/invitation-actions";
@@ -31,7 +32,6 @@ export default function RevokeInvitationButton({ invitationId }) {
     );
 
     if (state.success) {
-      setIsOpen(false);
       router.refresh();
     }
   }, [state, showToast, router]);
@@ -59,7 +59,7 @@ export default function RevokeInvitationButton({ invitationId }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="revoke-title"
-            className="w-full min-w-0 max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="w-full min-w-0 max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl bg-white p-6 shadow-lg"
           >
             <h2
               id="revoke-title"
@@ -95,7 +95,10 @@ export default function RevokeInvitationButton({ invitationId }) {
                   disabled={isPending}
                   className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                 >
-                  {isPending ? "Revoking..." : "Confirm Revoke"}
+                  <span className="inline-flex items-center gap-2">
+                    {isPending && <InlineSpinner />}
+                    {isPending ? "Revoking" : "Revoke invitation"}
+                  </span>
                 </button>
               </form>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import InlineSpinner from "@/components/ui/inline-spinner";
 
 import {
   deleteWorkspace,
@@ -62,11 +63,16 @@ export default function DangerZone({ workspaceId, workspaceName, role }) {
               }
               className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isPending
-                ? "Please wait..."
-                : isOwner
-                  ? "Permanently delete"
-                  : "Confirm leave"}
+              {isPending ? (
+                <span className="inline-flex items-center gap-2">
+                  <InlineSpinner />
+                  Processing
+                </span>
+              ) : isOwner ? (
+                "Permanently delete"
+              ) : (
+                "Confirm leave"
+              )}
             </button>
 
             <button

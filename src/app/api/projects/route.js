@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
+
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { getProjects } from "@/lib/data";
 
@@ -28,6 +30,7 @@ export async function GET(request) {
 
     return NextResponse.json(result);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Fetch projects error:", error);
 
     return NextResponse.json(

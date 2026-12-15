@@ -51,7 +51,7 @@ export default function RemoveMemberButton({ member }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="remove-member-title"
-            className="motion-pop-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="motion-pop-in w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -102,7 +102,7 @@ export default function RemoveMemberButton({ member }) {
                 {isPending && (
                   <Loader2 className="h-4 w-4 animate-spin text-white" />
                 )}
-                <span>{isPending ? "Deleting..." : "Delete member"}</span>
+                <span>{isPending ? "Deleting" : "Delete member"}</span>
               </button>
             </div>
           </div>

@@ -56,8 +56,8 @@ export default function NavLinks({ role }) {
   });
 
   return (
-    <nav className="flex-1 space-y-1 px-3 py-5">
-      <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <nav className="flex-1 space-y-1 px-3 py-4">
+      <p className="mb-2 px-3 text-xs font-medium text-slate-500">
         Workspace
       </p>
 
@@ -73,13 +73,13 @@ export default function NavLinks({ role }) {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`relative flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${
               isActive
-                ? "bg-indigo-50 text-indigo-700"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "bg-slate-100 text-slate-900 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-indigo-600"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             }`}
           >
-            <Icon size={19} strokeWidth={1.8} />
+            <Icon size={18} strokeWidth={1.7} className="shrink-0 text-current" />
             {item.label}
           </Link>
         );

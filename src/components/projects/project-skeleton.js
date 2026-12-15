@@ -1,13 +1,13 @@
 export default function ProjectSkeleton() {
   return (
-    <div className="grid animate-pulse gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div aria-hidden="true" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
           className="rounded-xl border border-slate-200 bg-white p-5"
         >
           <div className="flex items-start justify-between">
-            <div className="h-12 w-12 rounded-lg bg-indigo-50" />
+            <div className="h-9 w-9 rounded-lg bg-slate-100" />
             <div className="h-5 w-5 rounded bg-slate-100" />
           </div>
 

@@ -72,7 +72,7 @@ export default async function InvitationPage({ params }) {
 
         <div className="space-y-4 rounded-xl bg-slate-50 p-5">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Workspace
             </p>
 
@@ -82,7 +82,7 @@ export default async function InvitationPage({ params }) {
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Invited email
             </p>
 
@@ -92,7 +92,7 @@ export default async function InvitationPage({ params }) {
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Assigned role
             </p>
 
@@ -102,7 +102,7 @@ export default async function InvitationPage({ params }) {
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Expires
             </p>
 

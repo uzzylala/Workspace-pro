@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useRef } from "react";
 
 import { updateTaskComment } from "@/app/(dashboard)/projects/[projectId]/tasks/[taskId]/actions";
@@ -61,7 +63,7 @@ export default function EditTaskCommentForm({
           disabled={isPending}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Saving..." : "Save Changes"}
+          <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Saving" : "Save Changes"}</span>
         </button>
       </div>
     </form>

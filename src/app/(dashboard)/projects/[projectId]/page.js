@@ -4,10 +4,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
-  FolderKanban,
-  Users
+  FolderKanban
 } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth/get-current-user";
@@ -23,14 +20,11 @@ import DeleteProjectButton from "@/components/projects/delete-project-button";
 import TaskSearch from "@/components/projects/task-search";
 import TaskFilters from "@/components/projects/task-filters";
 import TaskResults from "@/components/projects/task-results";
+import LoadingSpinner from "@/components/ui/loading-spinner";
+import InlineSpinner from "@/components/ui/inline-spinner";
 
 function ProjectLoading() {
-  return (
-    <div className="animate-pulse space-y-6">
-      <div className="h-8 w-48 rounded bg-slate-200" />
-      <div className="h-40 rounded-xl bg-white" />
-    </div>
-  );
+  return <LoadingSpinner label="Loading project" />;
 }
 
 async function ProjectContent({ params, searchParams }) {
@@ -98,7 +92,7 @@ async function ProjectContent({ params, searchParams }) {
       : Math.round((completedTasks / totalTasks) * 100);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-8">
       {/* Back navigation */}
       <Link
         href="/projects"
@@ -116,7 +110,7 @@ async function ProjectContent({ params, searchParams }) {
             Projects
           </div>
 
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
             {project.name}
           </h1>
 
@@ -126,12 +120,16 @@ async function ProjectContent({ params, searchParams }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="w-fit rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
+          <span className="inline-flex w-fit items-center gap-2 text-sm font-medium text-slate-600">
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${totalTasks > 0 && completedTasks === totalTasks ? "bg-emerald-600" : "bg-slate-400"}`}
+            />
             {totalTasks === 0
-              ? "Not Started"
+              ? "Not started"
               : completedTasks === totalTasks
                 ? "Completed"
-                : "In Progress"}
+                : "In progress"}
           </span>
 
           {canManageProjects && (
@@ -144,73 +142,27 @@ async function ProjectContent({ params, searchParams }) {
       </div>
 
       {/* Project statistics */}
-      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
-              <FolderKanban size={20} />
-            </div>
-
-            <p className="text-sm text-slate-500">
-              Project progress
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { label: "Project progress", value: `${progress}%` },
+          { label: "Completed tasks", value: completedTasks },
+          { label: "Pending tasks", value: pendingTasks },
+          { label: "Assigned members", value: assignedMembersCount },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-xl border border-slate-200 bg-white p-5"
+          >
+            <p className="text-sm font-medium text-slate-500">{stat.label}</p>
+            <p className="mt-3 text-3xl font-medium tabular-nums tracking-tight text-slate-900">
+              {stat.value}
             </p>
           </div>
-
-          <p className="mt-5 text-3xl font-bold text-slate-900">
-            {progress}%
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-              <CheckCircle2 size={20} />
-            </div>
-
-            <p className="text-sm text-slate-500">
-              Completed tasks
-            </p>
-          </div>
-
-          <p className="mt-5 text-3xl font-bold text-slate-900">
-            {completedTasks}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-amber-50 p-2 text-amber-600">
-              <Clock3 size={20} />
-            </div>
-
-            <p className="text-sm text-slate-500">
-              Pending tasks
-            </p>
-          </div>
-
-          <p className="mt-5 text-3xl font-bold text-slate-900">
-            {pendingTasks}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-  <div className="flex items-center gap-3">
-    <div className="rounded-lg bg-violet-50 p-2 text-violet-600">
-      <Users size={20} />
-    </div>
-
-    <p className="text-sm text-slate-500">
-      Assigned Members
-    </p>
-  </div>
-
-  <p className="mt-5 text-3xl font-bold text-slate-900">
-    {assignedMembersCount}
-  </p>
-</div>
+        ))}
       </section>
 
       {/* Project overview */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">
           Project overview
         </h2>
@@ -225,9 +177,9 @@ async function ProjectContent({ params, searchParams }) {
           </span>
         </div>
 
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-indigo-600 transition-all"
+            className="h-full rounded-full bg-indigo-600"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -236,7 +188,7 @@ async function ProjectContent({ params, searchParams }) {
         <div className="mt-8 border-t border-slate-100 pt-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-900">
-              Project Tasks
+              Project tasks
             </h2>
 
             <Link
@@ -252,16 +204,16 @@ async function ProjectContent({ params, searchParams }) {
           </div>
 
           <div className="mt-5 space-y-3">
-            <Suspense fallback={<p>Loading search...</p>}>
+            <Suspense fallback={<p className="inline-flex items-center gap-2 text-sm text-slate-500"><InlineSpinner />Loading search</p>}>
               <TaskSearch />
             </Suspense>
 
-            <Suspense fallback={<p>Loading filters...</p>}>
+            <Suspense fallback={<p className="inline-flex items-center gap-2 text-sm text-slate-500"><InlineSpinner />Loading filters</p>}>
               <TaskFilters />
             </Suspense>
           </div>
 
-          <Suspense fallback={<p className="mt-5">Loading tasks...</p>}>
+          <Suspense fallback={<p className="mt-5 inline-flex items-center gap-2 text-sm text-slate-500"><InlineSpinner />Loading tasks</p>}>
             <TaskResults
   projectId={projectId}
   initialData={filteredData}
@@ -279,7 +231,7 @@ async function ProjectContent({ params, searchParams }) {
 
       {/* Create new task - owners and admins only */}
       {canManageProjects && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold text-slate-900">
             Create a new task
           </h2>

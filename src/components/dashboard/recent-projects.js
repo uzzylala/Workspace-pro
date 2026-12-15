@@ -7,7 +7,7 @@ export default async function RecentProjects() {
   const recentProjects = projects.slice(0, 3);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">
@@ -55,13 +55,15 @@ export default async function RecentProjects() {
                   </p>
                 </div>
 
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                    project.status === "Completed"
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
-                      : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"
-                  }`}
-                >
+                <span className="inline-flex shrink-0 items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      project.status === "Completed"
+                        ? "bg-emerald-600"
+                        : "bg-indigo-600"
+                    }`}
+                  />
                   {project.status}
                 </span>
               </div>

@@ -99,7 +99,7 @@ export default function NewProjectPage() {
               disabled={isPending}
               className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition duration-150 hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
             >
-              {isPending ? "Creating..." : "Create Project"}
+              {isPending ? "Creating" : "Create project"}
             </button>
           </div>
         </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -112,7 +114,7 @@ export default function CreateTaskForm({ projectId }) {
         disabled={isPending}
         className="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white transition duration-150 hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
       >
-        {isPending ? "Creating task..." : "Create task"}
+        <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Creating task" : "Create task"}</span>
       </button>
     </form>
   );

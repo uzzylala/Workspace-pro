@@ -1,6 +1,6 @@
 export default function TaskSkeleton() {
   return (
-    <div className="mt-5 space-y-3 animate-pulse">
+    <div aria-hidden="true" className="mt-5 space-y-3">
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}

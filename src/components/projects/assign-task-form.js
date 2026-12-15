@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect } from "react";
 
 import { useToast } from "@/components/providers/toast-provider";
@@ -80,7 +82,7 @@ export default function AssignTaskForm({
         disabled={isPending || assignableMembers.length === 0}
         className="mt-4 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isPending ? "Assigning..." : "Assign Selected Members"}
+        <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Assigning" : "Assign Selected Members"}</span>
       </button>
 
       {state.message && !state.success && (

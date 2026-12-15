@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useState } from "react";
 import { Trash2, X, AlertTriangle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -52,7 +54,7 @@ export default function DeleteProjectButton({ projectId }) {
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+              className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
             >
               <div className="mb-5 flex items-start justify-between">
                 <div className="flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600">
@@ -112,7 +114,7 @@ export default function DeleteProjectButton({ projectId }) {
                   disabled={isPending}
                   className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition duration-150 hover:bg-red-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
                 >
-                  {isPending ? "Deleting..." : "Delete Project"}
+                  <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Deleting" : "Delete Project"}</span>
                 </button>
               </form>
             </motion.div>

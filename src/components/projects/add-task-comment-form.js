@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -180,7 +182,7 @@ export default function AddTaskCommentForm({ taskId }) {
           disabled={isPending}
           className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Posting..." : "Post Comment"}
+          <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Posting" : "Post Comment"}</span>
         </button>
       </div>
     </form>

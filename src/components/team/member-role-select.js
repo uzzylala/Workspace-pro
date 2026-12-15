@@ -59,7 +59,7 @@ export default function MemberRoleSelect({ member }) {
           className="inline-flex items-center gap-1.5 text-xs text-slate-500"
         >
           <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
-          <span>Updating role...</span>
+          <span>Updating role</span>
         </p>
       )}
 

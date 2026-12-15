@@ -43,31 +43,31 @@ export default async function AnalyticsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Analytics</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Analytics</h1>
 
         <p className="mt-1 text-sm text-slate-500">
           Understand your workspace performance and team activity.
         </p>
       </div>
 
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-500">Total Projects</p>
           <p className="mt-2 text-3xl font-bold text-slate-900">
             {overview.total_projects}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-500">Total Tasks</p>
           <p className="mt-2 text-3xl font-bold text-slate-900">
             {overview.total_tasks}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-500">Completed Tasks</p>
           <p className="mt-2 text-3xl font-bold text-slate-900">
             {taskStatuses.find((item) => item.status === "Completed")?.total ||
@@ -75,7 +75,7 @@ export default async function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-500">
             Workspace Members
           </p>
@@ -84,7 +84,7 @@ export default async function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-red-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-red-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-500">Overdue Tasks</p>
 
           <p className="mt-2 text-3xl font-bold text-red-600">{overdueTasks}</p>
@@ -95,7 +95,7 @@ export default async function AnalyticsPage() {
         </div>
       </section>
       {/* task status breakdown */}
-      {/* <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Task Status Breakdown
@@ -133,7 +133,7 @@ export default async function AnalyticsPage() {
 
                 <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full transition-all ${statusStyles[item.status] || "bg-slate-500"}`}
+                    className={`h-full rounded-full ${statusStyles[item.status] || "bg-slate-500"}`}
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -146,7 +146,7 @@ export default async function AnalyticsPage() {
         <TaskStatusChart data={taskStatuses} />
       </section>
       {/* Project Completion */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Project Completion
@@ -189,7 +189,7 @@ export default async function AnalyticsPage() {
 
                 <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full transition-all ${projectStyles[item.status] || "bg-slate-500"}`}
+                    className={`h-full rounded-full ${projectStyles[item.status] || "bg-slate-500"}`}
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -202,7 +202,7 @@ export default async function AnalyticsPage() {
        <ProjectCompletionBarChart data={projectStats} />
       </section> */}
       {/* project performance */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Project Performance
@@ -215,7 +215,7 @@ export default async function AnalyticsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
                 <th className="px-6 py-4 font-medium">Project</th>
                 <th className="px-6 py-4 font-medium">Total Tasks</th>
@@ -290,7 +290,7 @@ export default async function AnalyticsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-slate-900">
             Overdue Tasks
@@ -354,7 +354,7 @@ export default async function AnalyticsPage() {
       </section>
 
       {/* Team Productivity */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Team Productivity
@@ -368,7 +368,7 @@ export default async function AnalyticsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
                 <th className="px-6 py-4 font-medium">Team Member</th>
                 <th className="px-6 py-4 font-medium">Assigned</th>
@@ -453,7 +453,7 @@ export default async function AnalyticsPage() {
        <TeamProductivityChart data={teamProductivity} />
       </div> */}
       {/* Task Completion Trends */}
-      {/* <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Task Completion Trends
@@ -502,7 +502,7 @@ export default async function AnalyticsPage() {
 
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      className="h-full rounded-full bg-emerald-500"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -527,7 +527,7 @@ export default async function AnalyticsPage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">
               Comments Created
             </p>
@@ -536,7 +536,7 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">
               Attachments Uploaded
             </p>
@@ -545,7 +545,7 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">
               Attachments Deleted
             </p>
@@ -554,21 +554,21 @@ export default async function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">Tasks Created</p>
             <p className="mt-2 text-3xl font-bold text-slate-900">
               {collaborationStats.tasks_created}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">Tasks Updated</p>
             <p className="mt-2 text-3xl font-bold text-slate-900">
               {collaborationStats.tasks_updated}
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-medium text-slate-500">
               Active Contributors
             </p>
@@ -578,7 +578,7 @@ export default async function AnalyticsPage() {
           </div>
         </div>
       </section>
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900">
             Member Engagement
@@ -592,7 +592,7 @@ export default async function AnalyticsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
                 <th className="px-6 py-4 font-medium">Team Member</th>
                 <th className="px-6 py-4 font-medium">Comments</th>

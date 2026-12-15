@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { selectWorkspace } from "@/app/select-workspace/actions";
@@ -8,7 +9,14 @@ import { selectWorkspace } from "@/app/select-workspace/actions";
 function Avatar({ workspace }) {
   if (workspace.logoUrl) {
     return (
-      <img src={workspace.logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain" />
+      <Image
+        src={workspace.logoUrl}
+        alt=""
+        width={36}
+        height={36}
+        unoptimized
+        className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain"
+      />
     );
   }
 
@@ -47,7 +55,7 @@ export default function WorkspaceSwitcher({ workspaces, activeId }) {
         aria-expanded={isOpen}
         aria-label={`Switch workspace, current: ${active.name}`}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50"
+        className="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
       >
         <Avatar workspace={active} />
         <Details workspace={active} />
@@ -58,7 +66,7 @@ export default function WorkspaceSwitcher({ workspaces, activeId }) {
         // Keeps focus inside, so Safari does not close the list before the click.
         <ul
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-sm"
         >
           {workspaces.map((workspace) => (
             <li key={workspace.id}>

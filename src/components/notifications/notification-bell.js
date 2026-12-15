@@ -110,7 +110,7 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40 cursor-default"
           />
 
-          <div className="motion-pop-in absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="motion-pop-in absolute right-0 top-10 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -142,7 +142,7 @@ export default function NotificationBell() {
                   className="sticky top-0 z-10 flex items-center justify-center gap-2 border-b border-slate-100 bg-white/90 px-4 py-2 text-xs font-medium text-slate-600 backdrop-blur-[1px] dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300"
                 >
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
-                  <span>Opening notification...</span>
+                  <span>Opening notification</span>
                 </div>
               )}
               {notifications.length === 0 ? (
@@ -153,7 +153,7 @@ export default function NotificationBell() {
                   />
 
                   <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">
-                    You're all caught up
+                    All caught up
                   </p>
 
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">

@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -162,7 +164,7 @@ export default function MemberProfileForm({ userId, name, bio }) {
           disabled={isPending}
           className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Saving..." : "Save Changes"}
+          <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Saving" : "Save Changes"}</span>
         </button>
       </form>
 
@@ -177,7 +179,7 @@ export default function MemberProfileForm({ userId, name, bio }) {
           disabled={isRemoving}
           className="text-sm font-medium text-red-600 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isRemoving ? "Removing..." : "Remove Profile Picture"}
+          <span className="inline-flex items-center justify-center gap-2">{isRemoving && <InlineSpinner />}{isRemoving ? "Removing" : "Remove Profile Picture"}</span>
         </button>
       </form>
     </div>

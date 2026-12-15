@@ -74,7 +74,7 @@ export default function KanbanBoard({ projectId, tasks }) {
         >
           <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
             <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <span>Updating board...</span>
+            <span>Updating board</span>
           </div>
         </div>
       )}
@@ -112,7 +112,7 @@ export default function KanbanBoard({ projectId, tasks }) {
                         event.dataTransfer.setData("text/plain", String(task.id))
                       }
                       whileTap={{ scale: 0.99 }}
-                      className="cursor-grab rounded-lg border border-slate-200 bg-white p-3 transition-colors hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm active:cursor-grabbing dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40"
+                      className="cursor-grab rounded-lg border border-slate-200 bg-white p-3 transition-colors hover:border-slate-300 active:cursor-grabbing dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
                     >
                       <Link
                         href={`/projects/${projectId}/tasks/${task.id}`}

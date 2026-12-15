@@ -7,10 +7,11 @@ import CreateProjectButton from "@/components/projects/create-project-button";
 import ProjectSearch from "@/components/projects/project-search";
 import ProjectStatusFilter from "@/components/projects/project-status-filter";
 import ProjectResults from "@/components/projects/project-results";
+import LoadingSpinner from "@/components/ui/loading-spinner";
 
 export default function ProjectsPage({ searchParams }) {
   return (
-    <Suspense fallback={<p className="p-6">Loading projects...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading projects" />}>
       <ProjectsContent searchParams={searchParams} />
     </Suspense>
   );
@@ -39,11 +40,11 @@ async function ProjectsContent({ searchParams }) {
   });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto w-full max-w-[1440px] space-y-8">
       <div className="flex flex-col gap-5">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
               Projects
             </h1>
 
@@ -74,7 +75,7 @@ async function ProjectsContent({ searchParams }) {
         </div>
       </div>
 
-      <Suspense fallback={<p>Loading projects...</p>}>
+      <Suspense fallback={<LoadingSpinner label="Loading projects" />}>
         <ProjectResults initialData={initialData} />
       </Suspense>
     </div>

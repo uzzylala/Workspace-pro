@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteTask } from "@/app/(dashboard)/projects/[projectId]/tasks/actions";
@@ -61,7 +63,7 @@ export default function DeleteTaskButton({ taskId, projectId }) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+              className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-start justify-between">
@@ -120,7 +122,7 @@ export default function DeleteTaskButton({ taskId, projectId }) {
                   className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition duration-150 hover:bg-red-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
                 >
                   <Trash2 size={16} />
-                  {isPending ? "Deleting..." : "Delete Task"}
+                  <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Deleting" : "Delete Task"}</span>
                 </button>
               </form>
             </motion.div>

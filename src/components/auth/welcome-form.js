@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState } from "react";
 import { createWorkspace } from "@/app/welcome/actions";
 
@@ -54,7 +56,7 @@ export default function WelcomeForm() {
         disabled={isPending}
         className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "Creating workspace..." : "Create workspace"}
+        <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Creating workspace" : "Create workspace"}</span>
       </button>
     </form>
   );

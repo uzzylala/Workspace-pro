@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import KanbanBoard from "@/components/projects/kanban-board";
+import LoadingSpinner from "@/components/ui/loading-spinner";
 import { getProjectById, getTasksByProjectId } from "@/lib/data";
 
 export default function BoardPage({ params }) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading board...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading board" />}>
       <Board params={params} />
     </Suspense>
   );
@@ -28,7 +29,7 @@ async function Board({ params }) {
       <Link href={`/projects/${projectId}`} className="text-sm font-medium text-indigo-600">
         Back to project
       </Link>
-      <h1 className="text-2xl font-bold text-slate-900">{project.name} board</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{project.name} board</h1>
       <KanbanBoard projectId={projectId} tasks={tasks} />
     </div>
   );

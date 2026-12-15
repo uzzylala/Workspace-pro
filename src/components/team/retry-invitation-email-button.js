@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -44,7 +46,7 @@ export default function RetryInvitationEmailButton({ invitationId }) {
         disabled={isPending}
         className="font-medium text-blue-600 transition hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isPending ? "Sending..." : "Retry email"}
+        <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Sending" : "Retry email"}</span>
       </button>
     </form>
   );

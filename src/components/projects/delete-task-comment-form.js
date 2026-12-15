@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -56,7 +58,7 @@ export default function DeleteTaskCommentForm({
           disabled={isPending}
           className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Deleting..." : "Delete permanently"}
+          <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Deleting" : "Delete permanently"}</span>
         </button>
       </div>
     </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -83,7 +85,7 @@ export default function InvitationForm() {
         disabled={isPending}
         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
-        {isPending ? "Creating invitation..." : "Create invitation"}
+        <span className="inline-flex items-center justify-center gap-2">{isPending && <InlineSpinner />}{isPending ? "Creating invitation" : "Create invitation"}</span>
       </button>
     </form>
   );

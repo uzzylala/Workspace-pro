@@ -30,7 +30,7 @@ function PageLoadingFallback() {
       aria-busy="true"
       aria-label="Loading page"
     >
-      <div className="sr-only">Loading page...</div>
+      <div className="sr-only">Loading page</div>
     </main>
   );
 }

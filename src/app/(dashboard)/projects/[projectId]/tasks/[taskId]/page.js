@@ -13,10 +13,11 @@ import TaskComments from "@/components/projects/task-comments";
 import TaskExtras from "@/components/projects/task-extras";
 import TaskTimeline from "@/components/projects/task-timeline";
 import UnauthorizedTaskPage from "./unauthorized";
+import LoadingSpinner from "@/components/ui/loading-spinner";
 
 export default function TaskDetailsPage({ params }) {
   return (
-    <Suspense fallback={<p className="p-6">Loading task...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading task" />}>
       <TaskDetailsContent params={params} />
     </Suspense>
   );

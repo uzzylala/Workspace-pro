@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 
 import { loadMoreActivities } from "@/app/(dashboard)/activity/actions";
 import { formatRelativeTime } from "@/lib/activity/format-relative-time";
 
-export default function ActivityList({
+export default function ActivityList(props) {
+  return (
+    <ActivityListContent
+      key={`${JSON.stringify(props.initialActivities)}:${props.initialHasMore}`}
+      {...props}
+    />
+  );
+}
+
+function ActivityListContent({
   initialActivities,
   initialHasMore,
   compact = false,
@@ -16,13 +25,6 @@ export default function ActivityList({
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setActivities(initialActivities);
-    setHasMore(initialHasMore);
-    setPage(1);
-    setError("");
-  }, [initialActivities, initialHasMore]);
 
   const displayedActivities = compact
     ? activities.slice(0, 5)
@@ -68,8 +70,8 @@ export default function ActivityList({
           {displayedActivities.map((activity) => (
             <div
               key={activity.id}
-              className={`motion-fade-up flex flex-col gap-2 py-5 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/50 sm:flex-row sm:items-start sm:justify-between ${
-                compact ? "sm:gap-3" : ""
+              className={`flex flex-col gap-2 py-4 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/50 sm:flex-row sm:items-start sm:justify-between ${
+                compact ? "py-3 sm:gap-3" : ""
               }`}
             >
               <div className="min-w-0">
@@ -112,9 +114,9 @@ export default function ActivityList({
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition duration-150 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {isPending && (
-              <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-slate-500 dark:text-slate-400" />
             )}
-            <span>{isPending ? "Loading..." : "Load more"}</span>
+            <span>{isPending ? "Loading" : "Load more"}</span>
           </button>
         </div>
       )}

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import InlineSpinner from "@/components/ui/inline-spinner";
 
 import { acceptInvitation } from "@/app/actions/invitation-actions";
 
@@ -50,8 +51,9 @@ export default function AcceptInvitationButton({ token }) {
       )}
 
       {isPending && (
-        <p className="text-sm text-slate-500">
-          Accepting your workspace invitation...
+        <p role="status" className="inline-flex items-center gap-2 text-sm text-slate-500">
+          <InlineSpinner />
+          Accepting invitation
         </p>
       )}
 

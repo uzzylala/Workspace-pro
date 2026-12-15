@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 
 import { getProjectById } from "@/lib/data";
 import EditProjectForm from "@/components/projects/edit-project-form";
+import LoadingSpinner from "@/components/ui/loading-spinner";
 
 export default function EditProjectPage({ params }) {
   return (
-    <Suspense fallback={<p className="p-6">Loading project...</p>}>
+    <Suspense fallback={<LoadingSpinner label="Loading project" />}>
       <EditProjectContent params={params} />
     </Suspense>
   );

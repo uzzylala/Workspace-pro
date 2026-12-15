@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
@@ -39,7 +41,7 @@ export default function ChangePasswordForm() {
         <input name="currentPassword" type="password" required autoComplete="current-password" aria-label="Current password" placeholder="Current password" className={input} />
         <input name="newPassword" type="password" required minLength={8} autoComplete="new-password" aria-label="New password" placeholder="New password" className={input} />
         <button type="submit" disabled={isSaving} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {isSaving ? "Saving..." : "Change password"}
+          <span className="inline-flex items-center justify-center gap-2">{isSaving && <InlineSpinner />}{isSaving ? "Saving" : "Change password"}</span>
         </button>
       </form>
       {message && <p role="status" className="mt-3 text-sm text-slate-600">{message}</p>}

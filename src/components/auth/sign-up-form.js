@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSpinner from "@/components/ui/inline-spinner";
+
 import { useState } from "react";
 import Link from "next/link";
 
@@ -157,7 +159,7 @@ export default function SignUpForm({ returnTo = "/dashboard" }) {
             disabled={isLoading || otp.length !== 6}
             className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLoading ? "Verifying..." : "Verify email"}
+            <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Verifying" : "Verify email"}</span>
           </button>
         </form>
 
@@ -277,7 +279,7 @@ export default function SignUpForm({ returnTo = "/dashboard" }) {
           disabled={isLoading}
           className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isLoading ? "Creating account..." : "Create account"}
+          <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Creating account" : "Create account"}</span>
         </button>
       </form>
 

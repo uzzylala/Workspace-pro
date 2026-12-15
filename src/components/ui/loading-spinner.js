@@ -1,6 +1,6 @@
 import { Loader2 } from "lucide-react";
 
-export default function LoadingSpinner({ label = "Loading..." }) {
+export default function LoadingSpinner({ label = "Loading" }) {
   return (
     <div
       role="status"
