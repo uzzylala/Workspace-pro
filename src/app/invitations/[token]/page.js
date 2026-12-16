@@ -67,6 +67,10 @@ export default async function InvitationPage({ params }) {
     );
   }
 
+  if (user && emailMatches) {
+    return <AcceptInvitationButton token={token} />;
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -115,8 +119,6 @@ export default async function InvitationPage({ params }) {
                 )}
               </div>
             </div>
-          ) : emailMatches ? (
-            <AcceptInvitationButton token={token} />
           ) : (
             <p className="text-sm text-red-600">
               You&apos;re signed in with a different email address. Sign out and sign in using {invitation.email} to continue.
