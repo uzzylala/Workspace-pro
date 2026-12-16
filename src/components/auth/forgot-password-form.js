@@ -132,7 +132,8 @@ export default function ForgotPasswordForm() {
               setError("");
               setStep("email");
             }}
-            className="w-full text-sm font-medium text-indigo-600"
+            disabled={isLoading}
+            className="w-full text-sm font-medium text-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Send a new code
           </button>

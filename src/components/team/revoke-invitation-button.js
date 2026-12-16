@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import InlineSpinner from "@/components/ui/inline-spinner";
 
@@ -46,9 +47,10 @@ export default function RevokeInvitationButton({ invitationId }) {
         Revoke
       </button>
 
-      {isOpen && !state.success && (
-        <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
+      {isOpen && !state.success && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/50 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !isPending) {
               setIsOpen(false);
@@ -103,8 +105,9 @@ export default function RevokeInvitationButton({ invitationId }) {
               </form>
             </div>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

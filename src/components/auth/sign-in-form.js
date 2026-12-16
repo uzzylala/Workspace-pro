@@ -36,7 +36,7 @@ export default function SignInForm({ returnTo = "/dashboard" }) {
       }
 
       router.replace(returnTo);
-router.refresh();
+      router.refresh();
     } catch (error) {
       setError(error.message || "Unable to sign in. Please try again.");
     } finally {
@@ -124,43 +124,22 @@ router.refresh();
           </p>
         )}
 
-        
-<button
-  type="submit"
-  disabled={isLoading}
-  className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
->
-  {isLoading && (
-    <svg
-      className="h-4 w-4 animate-spin"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
-
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-      />
-    </svg>
-  )}
-
-  <span className="inline-flex items-center justify-center gap-2">{isLoading && <InlineSpinner />}{isLoading ? "Signing in" : "Sign in"}</span>
-</button>
+        <button
+          type="submit"
+          disabled={isLoading}
+          aria-busy={isLoading}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          <span className="inline-flex items-center justify-center gap-2">
+            {isLoading && <InlineSpinner />}
+            {isLoading ? "Signing in" : "Sign in"}
+          </span>
+        </button>
 
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-500">
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Link
           href="/auth/sign-up"
           className="font-medium text-indigo-600 hover:text-indigo-700"
