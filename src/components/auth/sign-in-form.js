@@ -7,9 +7,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth/client";
+import { useToast } from "@/components/providers/toast-provider";
 
 export default function SignInForm({ returnTo = "/dashboard" }) {
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +37,7 @@ export default function SignInForm({ returnTo = "/dashboard" }) {
         throw new Error(error.message);
       }
 
+      showToast("Signed in successfully. Welcome back!", "success");
       router.replace(returnTo);
       router.refresh();
     } catch (error) {
@@ -141,7 +144,7 @@ export default function SignInForm({ returnTo = "/dashboard" }) {
       <p className="mt-6 text-center text-sm text-slate-500">
         Don&apos;t have an account?{" "}
         <Link
-          href="/auth/sign-up"
+          href={`/auth/sign-up?returnTo=${encodeURIComponent(returnTo)}`}
           className="font-medium text-indigo-600 hover:text-indigo-700"
         >
           Create an account

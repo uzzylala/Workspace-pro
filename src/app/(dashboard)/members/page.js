@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import { Eye } from "lucide-react";
 
 import { getWorkspaceMembers } from "@/lib/auth/get-workspace-members";
 import MemberRoleSelect from "@/components/team/member-role-select";
@@ -113,22 +114,27 @@ async function MembersContent({ searchParams }) {
 
                     {["owner", "admin"].includes(currentUserRole) && (
                       <td className="px-6 py-4">
-                        {member.role === "owner" ? (
-                          <span className="text-xs text-slate-400">
-                            Workspace owner
-                          </span>
-                        ) : (
-                          <div className="flex items-center gap-3">
-                            {currentUserRole === "owner" && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {member.role !== "owner" &&
+                            currentUserRole === "owner" && (
                               <MemberRoleSelect member={member} />
                             )}
 
-                            {(currentUserRole === "owner" ||
-                              member.role === "member") && (
+                          <Link
+                            href={`/members/${member.user_id}`}
+                            title={`View ${member.name}'s profile`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                          >
+                            <Eye size={15} aria-hidden="true" />
+                            <span>View profile</span>
+                          </Link>
+
+                          {(currentUserRole === "owner" ||
+                            member.role === "member") &&
+                            member.role !== "owner" && (
                               <RemoveMemberButton member={member} />
                             )}
-                          </div>
-                        )}
+                        </div>
                       </td>
                     )}
                   </tr>

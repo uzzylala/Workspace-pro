@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { sendEmail } from "@/lib/email";
 import { query, withTransaction } from "@/lib/db";
 import { requireWorkspaceRole } from "@/lib/auth/require-workspace-role";
@@ -544,6 +545,28 @@ export async function acceptInvitation(token, previousState, formData) {
       const invitation = invitationResult.rows[0];
 
       if (invitation.accepted_at) {
+        const existingMembership = await client.query(
+          `
+            SELECT 1
+            FROM workspace_members
+            WHERE workspace_id = $1
+              AND user_id = $2
+            LIMIT 1
+          `,
+          [invitation.workspace_id, user.id]
+        );
+
+        if (
+          user.email.trim().toLowerCase() === invitation.email.trim().toLowerCase() &&
+          existingMembership.rows.length > 0
+        ) {
+          return {
+            success: true,
+            message: "Invitation already accepted. Opening your workspace.",
+            workspaceId: invitation.workspace_id,
+          };
+        }
+
         return {
           success: false,
           message: "This invitation has already been accepted.",
@@ -648,10 +671,27 @@ await client.query(
       return {
         success: true,
         message: "Invitation accepted successfully!",
+        workspaceId: invitation.workspace_id,
       };
     });
 
-    return result;
+    if (result.success && result.workspaceId) {
+      const cookieStore = await cookies();
+
+      cookieStore.set("active-workspace-id", String(result.workspaceId), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+
+    return {
+      success: result.success,
+      message: result.message,
+      workspaceId: result.workspaceId,
+    };
   } catch (error) {
     if (error.code === "23505") {
       return {

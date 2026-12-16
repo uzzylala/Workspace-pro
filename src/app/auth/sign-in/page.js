@@ -24,8 +24,7 @@ async function SignInContent({ searchParams }) {
   // All normal sign-ins go through workspace routing.
   const returnTo =
     typeof requestedReturnTo === "string" &&
-    requestedReturnTo.startsWith("/invitations/") &&
-    !requestedReturnTo.startsWith("//")
+    /^\/invitations\/[a-f0-9]{64}$/i.test(requestedReturnTo)
       ? requestedReturnTo
       : "/workspace-entry";
 

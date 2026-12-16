@@ -6,8 +6,10 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth/client";
+import { useToast } from "@/components/providers/toast-provider";
 
 export default function SignUpForm({ returnTo = "/dashboard" }) {
+  const { showToast } = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,6 +50,10 @@ export default function SignUpForm({ returnTo = "/dashboard" }) {
         throw new Error(error.message);
       }
 
+      showToast(
+        "Account created. Check your inbox or spam folder for your verification code",
+        "success"
+      );
       setVerificationStep(true);
     } catch (error) {
       setError(error.message || "Something went wrong. Please try again.");
@@ -286,7 +292,7 @@ export default function SignUpForm({ returnTo = "/dashboard" }) {
       <p className="mt-6 text-center text-sm text-slate-500">
         Already have an account?{" "}
         <Link
-          href="/auth/sign-in"
+          href={`/auth/sign-in?returnTo=${encodeURIComponent(returnTo)}`}
           className="font-medium text-indigo-600 hover:text-indigo-700"
         >
           Sign in
