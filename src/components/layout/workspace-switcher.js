@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronsUpDown, Loader2, Plus } from "lucide-react";
 
 import { selectWorkspace } from "@/app/select-workspace/actions";
 
@@ -93,7 +94,7 @@ export default function WorkspaceSwitcher({ workspaces, activeId }) {
         // Keeps focus inside, so Safari does not close the list before the click.
         <ul
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-sm"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-sm"
         >
           {workspaces.map((workspace) => (
             <li key={workspace.id}>
@@ -106,6 +107,25 @@ export default function WorkspaceSwitcher({ workspaces, activeId }) {
               </form>
             </li>
           ))}
+
+          <li className="mt-1 border-t border-slate-100 pt-1">
+            {workspaces.length < 3 ? (
+              <Link
+                href="/welcome?create=1"
+                onClick={() => setIsOpen(false)}
+                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-indigo-600 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-dashed border-indigo-200 bg-indigo-50">
+                  <Plus size={17} />
+                </span>
+                <span className="min-w-0 flex-1 text-left">Create new workspace</span>
+              </Link>
+            ) : (
+              <p className="px-3 py-2.5 text-xs text-slate-500">
+                Workspace limit reached (3 of 3)
+              </p>
+            )}
+          </li>
         </ul>
       )}
     </div>

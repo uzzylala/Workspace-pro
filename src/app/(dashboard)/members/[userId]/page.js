@@ -6,6 +6,7 @@ import { getWorkspaceMemberProfile } from "@/lib/auth/get-workspace-member-profi
 import { getDownloadUrl } from "@/lib/storage/get-download-url";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import MemberProfileForm from "@/components/members/member-profile-form";
+import ChangePasswordForm from "@/components/settings/change-password-form";
 
 export default async function MemberProfilePage({ params }) {
   const { userId } = await params;
@@ -136,6 +137,9 @@ export default async function MemberProfilePage({ params }) {
           bio={member.bio}
         />
       )}
+
+      {/* Account Security - Only visible on your own profile */}
+      {currentUser?.id === member.user_id && <ChangePasswordForm />}
 
       {/* Task Statistics */}
       <div className="rounded-xl border border-slate-200 bg-white p-6">

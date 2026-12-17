@@ -4,8 +4,10 @@ import InlineSpinner from "@/components/ui/inline-spinner";
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth/client";
+import { useToast } from "@/components/providers/toast-provider";
 
 export default function ChangePasswordForm() {
+  const { showToast } = useToast();
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -24,7 +26,7 @@ export default function ChangePasswordForm() {
       });
       if (error) throw new Error(error.message);
       form.reset();
-      setMessage("Password changed.");
+      showToast("Password changed successfully", "success");
     } catch (error) {
       setMessage(error.message || "Unable to change your password.");
     } finally {

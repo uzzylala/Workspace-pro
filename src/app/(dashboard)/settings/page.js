@@ -5,7 +5,6 @@ import { getDownloadUrl } from "@/lib/storage/get-download-url";
 
 import WorkspaceNameForm from "@/components/settings/workspace-name-form";
 import DangerZone from "@/components/settings/danger-zone";
-import ChangePasswordForm from "@/components/settings/change-password-form";
 import DeleteAccountForm from "@/components/settings/delete-account-form";
 
 export default async function SettingsPage() {
@@ -135,7 +134,6 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <ChangePasswordForm />
 
       <DeleteAccountForm />
 
