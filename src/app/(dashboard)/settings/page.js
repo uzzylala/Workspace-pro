@@ -5,7 +5,6 @@ import { getDownloadUrl } from "@/lib/storage/get-download-url";
 
 import WorkspaceNameForm from "@/components/settings/workspace-name-form";
 import DangerZone from "@/components/settings/danger-zone";
-import DeleteAccountForm from "@/components/settings/delete-account-form";
 
 export default async function SettingsPage() {
   await connection();
@@ -134,8 +133,6 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-
-      <DeleteAccountForm />
 
       <DangerZone
         key={workspace.id}

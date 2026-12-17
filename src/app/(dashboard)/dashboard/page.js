@@ -38,7 +38,6 @@ const statistics = [
   },
 ];
 
-
   return (
     <div className="mx-auto w-full max-w-[1440px] space-y-8">
       {/* Page heading */}

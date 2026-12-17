@@ -5,7 +5,6 @@ import { updateTag } from "next/cache";
 import { auth } from "@/lib/auth/server";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
-import { requireWorkspace } from "@/lib/auth/require-workspace";
 import { uploadMemberAvatar } from "@/lib/storage/upload-member-avatar";
 import { deleteMemberAvatar } from "@/lib/storage/delete-member-avatar";
 
@@ -21,18 +20,6 @@ export async function updateMemberProfile(previousState, formData) {
 
     if (user.id !== userId) {
       return { success: false, message: "You can only edit your own profile." };
-    }
-
-    const workspace = await requireWorkspace();
-
-    const membership = await query(
-      `SELECT user_id FROM workspace_members
-       WHERE workspace_id = $1 AND user_id = $2 LIMIT 1`,
-      [workspace.id, user.id]
-    );
-
-    if (membership.rows.length === 0) {
-      return { success: false, message: "You are not a member of this workspace." };
     }
 
     const name = String(formData.get("name") || "").trim();
@@ -134,23 +121,6 @@ export async function removeMemberProfilePicture(previousState, formData) {
       return {
         success: false,
         message: "You can only remove your own profile picture.",
-      };
-    }
-
-    const workspace = await requireWorkspace();
-
-    const membership = await query(
-      `SELECT user_id
-       FROM workspace_members
-       WHERE workspace_id = $1 AND user_id = $2
-       LIMIT 1`,
-      [workspace.id, user.id]
-    );
-
-    if (membership.rows.length === 0) {
-      return {
-        success: false,
-        message: "You are not a member of this workspace.",
       };
     }
 

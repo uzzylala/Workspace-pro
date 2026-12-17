@@ -14,7 +14,7 @@ import { useToast } from "@/components/providers/toast-provider";
 
 const initialState = { success: false, message: "" };
 
-export default function MemberProfileForm({ userId, name, bio }) {
+export default function MemberProfileForm({ userId, name, bio, avatarUrl = null }) {
   const [state, formAction, isPending] = useActionState(
     updateMemberProfile,
     initialState
@@ -36,7 +36,6 @@ export default function MemberProfileForm({ userId, name, bio }) {
     showToast(state.message, state.success ? "success" : "error");
 
     if (state.success) {
-      setPreview(null);
       router.refresh();
     }
   }, [state, showToast, router]);
@@ -50,7 +49,6 @@ export default function MemberProfileForm({ userId, name, bio }) {
     );
 
     if (removeState.success) {
-      setPreview(null);
       router.refresh();
     }
   }, [removeState, showToast, router]);
@@ -114,10 +112,10 @@ export default function MemberProfileForm({ userId, name, bio }) {
             Profile Picture
           </label>
 
-          {preview && (
+          {(preview || avatarUrl) && (
             <img
-              src={preview}
-              alt="Selected profile picture preview"
+              src={preview || avatarUrl}
+              alt={preview ? "Selected profile picture preview" : "Current profile picture"}
               className="mb-3 h-20 w-20 rounded-full object-cover"
             />
           )}
